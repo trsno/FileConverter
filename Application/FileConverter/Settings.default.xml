@@ -2234,4 +2234,5 @@
     </ConversionPreset>
     <CheckUpgradeAtStartup>true</CheckUpgradeAtStartup>
     <CopyFilesInClipboardAfterConversion>false</CopyFilesInClipboardAfterConversion>
+    <AutoRetrySoftwareEncodingOnGpuFailure>true</AutoRetrySoftwareEncodingOnGpuFailure>
 </Settings>
