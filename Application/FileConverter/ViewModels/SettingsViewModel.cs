@@ -1,4 +1,4 @@
-// <copyright file="SettingsViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="SettingsViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverter.ViewModels
 {
@@ -89,6 +89,8 @@ namespace FileConverter.ViewModels
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Jpg));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Webp));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Avif));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Bmp));
+            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Tiff));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Ico));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Gif));
             outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.AnimatedWebp));
