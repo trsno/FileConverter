@@ -12,7 +12,7 @@ namespace FileConverter
     using FileConverter.ConversionJobs;
     using FileConverter.Services;
 
-    using SharpShell.Helpers;
+    using RegAsm = FileConverter.Shell.RegAsm;
 
     using Microsoft.Win32;
     using CommunityToolkit.Mvvm.DependencyInjection;

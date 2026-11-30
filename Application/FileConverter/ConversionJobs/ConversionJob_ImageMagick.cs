@@ -49,7 +49,7 @@ namespace FileConverter.ConversionJobs
 
         private static void SetupGhostscriptDirectory()
         {
-            string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+            string applicationDirectory = System.AppContext.BaseDirectory;
             MagickNET.SetGhostscriptDirectory(applicationDirectory);
         }
 

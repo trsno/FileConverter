@@ -47,6 +47,12 @@ namespace FileConverter.Services
         
         public async Task<UpgradeVersionDescription> CheckForUpgrade()
         {
+            // This .NET 10 build is not distributed through the upstream installer feed: an "upgrade" from there
+            // would replace it with the .NET Framework MSI. Update by rebuilding/publishing instead.
+            await Task.CompletedTask;
+            return null;
+
+#pragma warning disable CS0162 // Unreachable code (kept to ease merges with upstream).
             Task<UpgradeVersionDescription> task = null;
             try
             {
@@ -92,6 +98,7 @@ namespace FileConverter.Services
             this.NewVersionAvailable?.Invoke(this, versionDescription);
             return versionDescription;
         }
+#pragma warning restore CS0162
 
         public async Task<string> DownloadChangeLog()
         {

@@ -1,6 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <!-- Legacy .NET Framework middleware (Ripper, yeti.mmedia, Markdown.Xaml, NetOffice) loads through the compatibility shim. -->
+    <NoWarn>$(NoWarn);NU1701;CA1416;SYSLIB0014;WPF0001;WFO0003</NoWarn>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
@@ -15,15 +22,8 @@
     <Reference Include="Markdown.Xaml" HintPath="..\..\Middleware\Markdown.Xaml.dll" />
     <Reference Include="Ripper" HintPath="..\..\Middleware\Ripper.dll" />
     <Reference Include="yeti.mmedia" HintPath="..\..\Middleware\yeti.mmedia.dll" />
-    <Reference Include="System.ComponentModel.Composition" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Numerics" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="UIAutomationProvider" />
-    <Reference Include="UIAutomationTypes" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.10.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
@@ -31,11 +31,13 @@
     <PackageReference Include="NetOffice.Excel" Version="1.7.4.11" />
     <PackageReference Include="NetOffice.PowerPoint" Version="1.7.4.11" />
     <PackageReference Include="NetOffice.Word" Version="1.7.4.11" />
-    <PackageReference Include="SharpShell" Version="2.7.2" />
     <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\FileConverterExtension\FileConverterExtension.csproj" />
+    <!-- The shell extension stays a .NET Framework 4.8 SharpShell COM server (it is loaded inside Explorer);
+         the app only shares its path helpers as source. publish.ps1 builds and deploys it next to the exe. -->
+    <Compile Include="..\FileConverterExtension\PathHelpers.cs" Link="Shared\ExtensionPathHelpers.cs" />
+    <Compile Include="..\FileConverterExtension\XmlHelpers.cs" Link="Shared\ExtensionXmlHelpers.cs" />
   </ItemGroup>
   <ItemGroup>
     <Page Remove="Application.xaml" />

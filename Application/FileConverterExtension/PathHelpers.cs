@@ -17,6 +17,14 @@ namespace FileConverterExtension
         {
             get
             {
+                // Prefer the defaults shipped next to this assembly (the app, or the extension DLL in the install folder),
+                // so a copy that is not the registered one never reads another install's presets.
+                string localDefaults = Path.Combine(Path.GetDirectoryName(typeof(PathHelpers).Assembly.Location) ?? string.Empty, "Settings.default.xml");
+                if (File.Exists(localDefaults))
+                {
+                    return localDefaults;
+                }
+
                 string pathToFileConverterExecutable = PathHelpers.FileConverterPath;
                 if (string.IsNullOrEmpty(pathToFileConverterExecutable))
                 {
@@ -67,8 +75,14 @@ namespace FileConverterExtension
         {
             get
             {
-                string path = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
-                path = Path.Combine(path, "FileConverter");
+                // FILECONVERTER_DATA lets test runs use their own settings, registry and diagnostics folder
+                // instead of the live %LOCALAPPDATA%\FileConverter.
+                string path = System.Environment.GetEnvironmentVariable("FILECONVERTER_DATA");
+                if (string.IsNullOrEmpty(path))
+                {
+                    path = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+                    path = Path.Combine(path, "FileConverter");
+                }
 
                 if (!Directory.Exists(path))
                 {

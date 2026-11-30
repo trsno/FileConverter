@@ -198,3 +198,4 @@ FakesAssemblies/
 Installer/Installer.sign
 Certificate/*
 .DS_Store
+publish/
