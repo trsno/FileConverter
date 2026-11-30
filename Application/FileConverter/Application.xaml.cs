@@ -23,6 +23,7 @@ namespace FileConverter
     using System.Security.Principal;
     using System.Threading;
     using System.Windows;
+    using System.Windows.Controls;
 
     using CommunityToolkit.Mvvm.DependencyInjection;
 
@@ -37,8 +38,8 @@ namespace FileConverter
     {
         private static readonly Version Version = new Version()
                                                       {
-                                                          Major = 2,
-                                                          Minor = 2,
+                                                          Major = 3,
+                                                          Minor = 0,
                                                           Patch = 0,
                                                       };
 
@@ -51,6 +52,9 @@ namespace FileConverter
 
         [DllImport("kernel32.dll")]
         static extern bool AttachConsole(uint dwProcessId);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
         const uint ATTACH_PARENT_PROCESS = 0x0ffffffff;
 
@@ -85,6 +89,8 @@ namespace FileConverter
         {
             base.OnStartup(e);
 
+            this.ApplyTheme();
+
             // Redirect standard output to the parent process in case the application is launch from command line.
             AttachConsole(ATTACH_PARENT_PROCESS);
             
@@ -118,6 +124,71 @@ namespace FileConverter
             if (this.verbose)
             {
                 navigationService.Show(Pages.Diagnostics);
+            }
+        }
+
+        /// <summary>
+        /// Follows the Windows app theme (upstream #771): Fluent theme for standard controls and a dark
+        /// variant of the app palette when Windows apps use dark mode. FILECONVERTER_THEME=light|dark overrides it.
+        /// </summary>
+        private void ApplyTheme()
+        {
+            bool dark = false;
+            try
+            {
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                {
+                    dark = key?.GetValue("AppsUseLightTheme") is int light && light == 0;
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.Log($"Can't read the Windows app theme: {exception.Message}");
+            }
+
+            string forced = Environment.GetEnvironmentVariable("FILECONVERTER_THEME");
+            if (string.Equals(forced, "dark", StringComparison.OrdinalIgnoreCase))
+            {
+                dark = true;
+            }
+            else if (string.Equals(forced, "light", StringComparison.OrdinalIgnoreCase))
+            {
+                dark = false;
+            }
+
+            this.ThemeMode = dark ? ThemeMode.Dark : ThemeMode.Light;
+
+            if (dark)
+            {
+                // Swap only the app palette (and re-load the styles that consume it); keep the Fluent theme dictionaries.
+                var merged = this.Resources.MergedDictionaries;
+                for (int index = merged.Count - 1; index >= 0; index--)
+                {
+                    string source = merged[index].Source?.OriginalString ?? string.Empty;
+                    if (source.EndsWith("Colors.xaml", StringComparison.OrdinalIgnoreCase) || source.EndsWith("CustomStyles.xaml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        merged.RemoveAt(index);
+                    }
+                }
+
+                merged.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/FileConverter;component/Views/Resources/Colors.Dark.xaml") });
+                merged.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/FileConverter;component/Views/Resources/CustomStyles.xaml") });
+
+                // The implicit Window style does not apply to derived window classes (MainWindow, SettingsWindow...).
+                EventManager.RegisterClassHandler(
+                    typeof(Window),
+                    FrameworkElement.LoadedEvent,
+                    new RoutedEventHandler((sender, args) =>
+                    {
+                        var window = (Window)sender;
+                        window.SetResourceReference(Control.BackgroundProperty, "Window_BackgroundBrush");
+                        window.SetResourceReference(Control.ForegroundProperty, "ReadyForegroundBrush");
+
+                        // Dark title bar (DWMWA_USE_IMMERSIVE_DARK_MODE).
+                        IntPtr handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+                        int enabled = 1;
+                        DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int));
+                    }));
             }
         }
 

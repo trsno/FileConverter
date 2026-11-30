@@ -1,4 +1,4 @@
-// <copyright file="InputExtension.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="InputExtension.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverter.ViewModels
 {
@@ -11,7 +11,7 @@ namespace FileConverter.ViewModels
 
     public class InputExtension : ObservableObject
     {
-        private readonly Brush defaultBrush = new SolidColorBrush(Color.FromRgb(0, 0, 0));
+        private readonly Brush defaultBrush = System.Windows.Application.Current?.TryFindResource("ReadyForegroundBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0, 0, 0));
         private readonly Brush errorBrush = new SolidColorBrush(Color.FromRgb(255, 65, 0));
 
         private string name;

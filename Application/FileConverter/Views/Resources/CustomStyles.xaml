@@ -150,6 +150,7 @@
                             <Setter Property="Background" TargetName="border" Value="{DynamicResource TabItem_IsSelected_BackgroundBrush}" />
                             <Setter Property="BorderBrush" TargetName="border" Value="{DynamicResource TabItem_IsSelected_BorderBrush}" />
                             <Setter Property="TextElement.FontWeight" TargetName="contentSite" Value="Bold" />
+                            <Setter Property="TextElement.Foreground" TargetName="contentSite" Value="{DynamicResource ReadyForegroundBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
