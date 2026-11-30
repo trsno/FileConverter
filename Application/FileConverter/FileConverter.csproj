@@ -10,7 +10,6 @@
     <ApplicationIcon>Resources\ApplicationIcon.ico</ApplicationIcon>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <LangVersion>latest</LangVersion>
-    <SatelliteResourceLanguages>ar-EG;cs-CZ;de-DE;el-GR;en;es-ES;fa-IR;fr-FR;he-IL;hi-IN;hu-HU;id-ID;it-IT;ja-jp;ko-KR;pl-PL;pt-BR;pt-PT;ru-RU;ru;sr-Cyrl;sr-Latn;sv-SE;tr-TR;ur;vi-VN;zh-CN;zh-TW</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Markdown.Xaml" HintPath="..\..\Middleware\Markdown.Xaml.dll" />

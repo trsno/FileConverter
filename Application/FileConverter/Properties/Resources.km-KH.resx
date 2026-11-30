@@ -1,11 +1,4 @@
-﻿You are completely right. Translating IT terms literally or phonetically (like using "អាគុយម៉ង់" for command-line arguments or "ការកូដកម្មវិធី" for media encoding) sounds highly unnatural and confusing in Khmer.
-
-In standard Khmer software localization (similar to the terminology used by Microsoft and Google), command-line **"Arguments"** are best translated as **"ជម្រើសពាក្យបញ្ជា"** (Command options) or **"ប៉ារ៉ាម៉ែត្រ"** (Parameters). Similarly, media **"Encoding"** is translated as **"ការបម្លែងកូដ"** (Transcoding/Encoding) rather than writing code.
-
-Here is the fully revised, professionally localized Khmer version of your `.resx` file using clear, natural, and accurate IT terminology:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -523,5 +516,3 @@ Here is the fully revised, professionally localized Khmer version of your `.resx
     <value>មិនអាចផ្ទុកការកំណត់របស់អ្នកប្រើប្រាស់ File Converter បានទេ។ តើអ្នកចង់ប្រើប្រាស់ការកំណត់លំនាំដើមវិញដែរឬទេ?</value>
   </data>
 </root>
-
-```
