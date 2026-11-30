@@ -178,12 +178,16 @@ namespace FileConverter
             CultureInfo[] cultures = CultureInfo.GetCultures(CultureTypes.AllCultures);
 
             // Find the location where application installed.
-            string exeLocation = Path.GetDirectoryName(Uri.UnescapeDataString(new UriBuilder(Assembly.GetExecutingAssembly().CodeBase).Path));
+            string exeLocation = AppDomain.CurrentDomain.BaseDirectory;
+            string satelliteFileName = $"{Assembly.GetExecutingAssembly().GetName().Name}.resources.dll";
 
-            // Return all culture for which satellite folder found with culture code.
+            // Return all cultures for which a satellite assembly exists in the standard .NET location
+            // (<exe>\<culture>\FileConverter.resources.dll), which is where the runtime loads it from.
+            // The old installer moved satellites to a Languages\ subfolder that the runtime never probes,
+            // so a selected language was listed but never applied (upstream issues #557, #593, #609, #673, #690, #735).
             foreach (CultureInfo cultureInfo in cultures)
             {
-                if (!string.IsNullOrEmpty(cultureInfo.Name) && Directory.Exists(Path.Combine(exeLocation, "Languages", cultureInfo.Name)))
+                if (!string.IsNullOrEmpty(cultureInfo.Name) && File.Exists(Path.Combine(exeLocation, cultureInfo.Name, satelliteFileName)))
                 {
                     yield return cultureInfo;
                 }
