@@ -1,4 +1,14 @@
-# File Converter
+﻿# File Converter
+
+## This fork (trsno): .NET 10 build
+
+The `dotnet-port` branch runs on .NET 10 (WPF, Fluent theme with dark mode). The Explorer shell extension stays a .NET Framework 4.8 SharpShell COM server, because Explorer loads it in-process. The `fix/upstream-issues` branch has the upstream fixes and PRs on the original .NET Framework code. See CHANGELOG.md for the list.
+
+- Build: `./publish.ps1 -Output C:\Warez\FileConverter` (needs the .NET 10 SDK; Visual Studio is not required).
+- Register (elevated): `C:\Warez\FileConverter\install.ps1`. This runs RegAsm on the extension, writes `HKCU\Software\FileConverter\Path`, and refreshes default presets. `-Uninstall` undoes it.
+- Needs the .NET 10 Desktop Runtime (x64) and .NET Framework 4.8 (built into Windows 10/11).
+- `FILECONVERTER_DATA=<folder>` uses a separate settings/diagnostics folder. `FILECONVERTER_THEME=light|dark` forces a theme.
+- The upstream auto-upgrade is disabled in this build.
 
 ## Description
 
