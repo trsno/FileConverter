@@ -110,6 +110,7 @@ namespace FileConverter.ConversionJobs
 
             Debug.Log($"Close word document '{this.InputFilePath}'.");
             this.document.Close(Word.Enums.WdSaveOptions.wdDoNotSaveChanges);
+            this.document.Dispose();
             this.document = null;
 
             this.ReleaseOfficeApplicationInstanceIfNeeded();
@@ -173,6 +174,7 @@ namespace FileConverter.ConversionJobs
 
             Diagnostics.Debug.Log("Quit word application via interop.");
             this.application.Quit();
+            this.application.Dispose(); // Release the COM proxies, otherwise Office stays alive after Quit.
             this.application = null;
         }
 

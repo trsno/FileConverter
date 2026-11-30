@@ -6,6 +6,7 @@
     <PublishReadyToRun>true</PublishReadyToRun>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <!-- Legacy .NET Framework middleware (Ripper, yeti.mmedia, Markdown.Xaml, NetOffice) loads through the compatibility shim. -->
     <NoWarn>$(NoWarn);NU1701;CA1416;SYSLIB0014;WPF0001;WFO0003</NoWarn>
     <OutputType>WinExe</OutputType>

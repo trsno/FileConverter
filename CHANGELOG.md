@@ -1,5 +1,13 @@
 ﻿# Change Log
 
+## Version 3.0 (trsno fork, .NET 10)
+
+- New: Runs on .NET 10 (WPF). The Explorer extension stays .NET Framework 4.8 (SharpShell, loaded in Explorer).
+- New: Dark mode that follows the Windows app theme, with the Fluent theme for controls (upstream #771).
+- New: Portable folder install with publish.ps1 / install.ps1; no MSI.
+- Fixes: Default presets come from the Settings.default.xml next to the app, never from another installed copy.
+- Change: The upstream auto-upgrade check is disabled in this build.
+
 ## Version 2.3 (trsno fork, unreleased)
 
 - New: Animated WebP output (thanks to DavidMWu, upstream PR #804).

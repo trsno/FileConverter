@@ -158,6 +158,14 @@ namespace FileConverter
 
             this.ThemeMode = dark ? ThemeMode.Dark : ThemeMode.Light;
 
+            // Fluent gives radio buttons and check boxes MinWidth=120, which clips the compact preset layouts (e.g. Rotate 270°).
+            foreach (Type type in new[] { typeof(RadioButton), typeof(CheckBox) })
+            {
+                var style = new Style(type, this.TryFindResource(type) as Style);
+                style.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 0.0));
+                this.Resources[type] = style;
+            }
+
             if (dark)
             {
                 // Swap only the app palette (and re-load the styles that consume it); keep the Fluent theme dictionaries.

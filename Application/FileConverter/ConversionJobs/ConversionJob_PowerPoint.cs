@@ -105,6 +105,7 @@ namespace FileConverter.ConversionJobs
 
             Debug.Log($"Close PowerPoint document '{this.InputFilePath}'.");
             this.document.Close();
+            this.document.Dispose();
             this.document = null;
 
             this.ReleaseOfficeApplicationInstanceIfNeeded();
@@ -161,6 +162,7 @@ namespace FileConverter.ConversionJobs
 
             Diagnostics.Debug.Log("Quit PowerPoint application via interop.");
             this.application.Quit();
+            this.application.Dispose(); // Release the COM proxies, otherwise Office stays alive after Quit.
             this.application = null;
         }
 
