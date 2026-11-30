@@ -295,6 +295,13 @@ namespace FileConverter.ConversionJobs
                     break;
 
                 case OutputType.Jpg:
+                    if (image.HasAlpha)
+                    {
+                        // JPEG has no alpha channel: flatten on white instead of letting transparent areas turn black (upstream #627, #782).
+                        image.BackgroundColor = MagickColors.White;
+                        image.Alpha(AlphaOption.Remove);
+                    }
+
                     image.Quality = this.ConversionPreset.GetSettingsValue<uint>(ConversionPreset.ConversionSettingKeys.ImageQuality);
                     image.Settings.Interlace = this.ConversionPreset.GetSettingsValue<bool>(ConversionPreset.ConversionSettingKeys.ImageProgressive) ? Interlace.Plane : Interlace.NoInterlace;
                     break;
