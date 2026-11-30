@@ -1,4 +1,26 @@
-# Change Log
+﻿# Change Log
+
+## Version 2.3 (trsno fork, unreleased)
+
+- New: Animated WebP output (thanks to DavidMWu, upstream PR #804).
+- New: BMP and TIFF output (thanks to huseyincancalti, upstream PR #775).
+- New: Progressive JPEG option (thanks to MORTEM3845, upstream PR #814).
+- New: AMR input for WAV and MP3 presets (thanks to MORTEM3845, upstream PR #811).
+- New: Automatic retry with software encoding when GPU encoding fails (thanks to RealSatellite, upstream PR #702).
+- New: Remove a waiting conversion from the queue (thanks to ywt-helloworld, upstream PR #834, issue #429).
+- New: "Restore default settings" button (thanks to Guihakka2, upstream PR #828, issue #423).
+- New: Catalan, Khmer and French (Canada) translations. Updated Italian, Simplified Chinese and Traditional Chinese.
+- Fixes: ffmpeg conversions froze when the remaining time appeared, and Cancel did not stop them (upstream #749 #780 #739 #722 #803 #700 #815; thanks to niittymaa, PR #821).
+- Fixes: The language setting had no effect (upstream #557 #593 #609 #646 #673 #690 #735).
+- Fixes: Word and PowerPoint to PDF failed on recent Microsoft 365 (thanks to mzyqzmd, upstream PR #779).
+- Fixes: PDF to image crashed with "rangecheck in setscreen" (thanks to 0xyo, upstream PR #806).
+- Fixes: Multipage TIFF kept only the first page (thanks to MORTEM3845, upstream PR #812).
+- Fixes: Tokens such as "(O)" inside file names were expanded as template tokens (thanks to MORTEM3845, upstream PR #813).
+- Fixes: SVG lost its transparency when converted to PNG, WebP or ICO (thanks to Chimpanther, upstream PR #808).
+- Fixes: Transparent areas turned black when converting to JPG (upstream #627 #782).
+- Fixes: Scale 720p/1080p presets stretched portrait and non-16:9 videos (thanks to Guihakka2, upstream PR #832).
+- Fixes: Avif presets showed the Ogg settings (thanks to Guihakka2, upstream PR #833).
+- Fixes: The shell extension now finds FileConverter.exe next to itself when the registry path is missing (upstream #642).
 
 ## Version 2.2
 
