@@ -49,14 +49,15 @@ namespace FileConverterExtension
                 try
                 {
                     string displayPresetIcons = PathHelpers.FileConverterRegistryKey?.GetValue("DisplayPresetIcons") as string;
+                    // Icons by kind of output are shown unless explicitly turned off.
                     if (displayPresetIcons == null)
                     {
-                        return false;
+                        return true;
                     }
 
                     if (!bool.TryParse(displayPresetIcons, out bool value))
                     {
-                        return false;
+                        return true;
                     }
 
                     return value;
@@ -166,7 +167,7 @@ namespace FileConverterExtension
 
                 if (displayPresetIcons)
                 {
-                    subItem.Image = new Icon(Properties.Resources.PresetIcon, SystemInformation.SmallIconSize).ToBitmap();
+                    subItem.Image = PresetIcons.Get(menuEntry.PresetReference, menuEntry.Enabled, SystemInformation.SmallIconSize);
                 }
 
                 root.DropDownItems.Add(subItem);

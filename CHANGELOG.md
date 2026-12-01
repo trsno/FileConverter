@@ -5,6 +5,7 @@
 - New: Runs on .NET 10 (WPF). The Explorer extension stays .NET Framework 4.8 (SharpShell, loaded in Explorer).
 - New: Dark mode that follows the Windows app theme, with the Fluent theme for controls (upstream #771).
 - New: Portable folder install with publish.ps1 / install.ps1; no MSI.
+- New: Explorer menu icons by kind of output (image, animation, video, audio, PDF, combine), drawn from the Windows icon font; dimmed for presets that don't apply. Turn off with the DisplayPresetIcons registry value.
 - New: Uses the Windows accent color for progress bars, the file being converted and help headings (a red or green accent keeps the amber "converting" color so it is not mistaken for failed or done).
 - New: Windows 11 Settings-style interface (WPF-UI): Mica windows, left navigation, settings cards, toggle switches, preset toolbar, and job cards in the conversion window.
 - New: Sharp on mixed-DPI monitors (per-monitor DPI awareness).

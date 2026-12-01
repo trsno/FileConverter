@@ -35,6 +35,13 @@ namespace FileConverterExtension
             }
         }
 
+        [XmlAttribute("OutputType")]
+        public string OutputType
+        {
+            get;
+            set;
+        }
+
         [XmlElement]
         public string[] InputTypes
         {
