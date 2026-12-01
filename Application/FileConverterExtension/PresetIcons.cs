@@ -132,7 +132,9 @@ namespace FileConverterExtension
 
             if (!enabled)
             {
-                color = Color.FromArgb(0x80, 0x8A, 0x8A, 0x8A);
+                // Opaque: the menu bitmap loses partial transparency (blended over black), so a translucent grey went
+                // nearly black on dark menus. This grey sits between the light and dark disabled text colors.
+                color = Color.FromArgb(0x8A, 0x8A, 0x8A);
             }
 
             var bitmap = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
