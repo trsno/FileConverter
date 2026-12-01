@@ -40,7 +40,8 @@ namespace FileConverterExtension
                     Cache[key] = bitmap;
                 }
 
-                return bitmap;
+                // Each menu item gets its own copy: Explorer disposes menus and may build them on other threads.
+                return (Bitmap)bitmap.Clone();
             }
         }
 

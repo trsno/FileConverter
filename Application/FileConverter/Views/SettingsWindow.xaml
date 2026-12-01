@@ -285,18 +285,16 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <!-- Collapsible like aestoys / HotkeyP: the menu button shrinks the pane to its icons (tooltips show the names). -->
-                        <StackPanel x:Name="Pane" Width="236" Margin="4,4,4,8" ClipToBounds="True">
+                        <StackPanel x:Name="Pane" Width="260" Margin="4,4,4,8" ClipToBounds="True">
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Button x:Name="PaneToggle" Style="{StaticResource PaneButton}" Click="PaneToggle_Click"
-                                        ToolTip="{x:Static project:Resources.CollapseMenu}" AutomationProperties.Name="{x:Static project:Resources.CollapseMenu}">
-                                    <ui:SymbolIcon Symbol="Navigation24" FontSize="18" />
-                                </Button>
+                                <!-- Room for the menu button, which lives outside the TabControl so UI Automation (screen readers) can reach it. -->
+                                <Border Width="50" Height="38" />
                                 <StackPanel Orientation="Horizontal" Margin="2,0,0,0" VerticalAlignment="Center"
                                             Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}, ConverterParameter=Collapsed;Visible}">
                                     <Image Width="24" Height="24"
                                            Source="{Binding Source=/FileConverter;component/Resources/SettingsIcon.ico, Converter={StaticResource IcoFileSizeSelector}, ConverterParameter=48}" />
                                     <TextBlock Text="{x:Static project:Resources.Settings}" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" MaxWidth="160" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                               TextTrimming="CharacterEllipsis" MaxWidth="168" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                 </StackPanel>
                             </StackPanel>
                             <TabPanel IsItemsHost="True" />
@@ -625,6 +623,13 @@
                 </ScrollViewer>
             </TabItem>
         </TabControl>
+
+        <!-- Navigation menu button, over the pane header (see the TabControl template). -->
+        <Button x:Name="PaneToggle" Grid.Row="1" Style="{StaticResource PaneButton}" Click="PaneToggle_Click" Width="50" Height="38"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4,4,0,0"
+                ToolTip="{x:Static project:Resources.CollapseMenu}" AutomationProperties.Name="{x:Static project:Resources.CollapseMenu}">
+            <ui:SymbolIcon Symbol="Navigation24" FontSize="18" />
+        </Button>
 
         <!-- Footer -->
         <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"

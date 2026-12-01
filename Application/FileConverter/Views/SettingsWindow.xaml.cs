@@ -31,7 +31,7 @@ namespace FileConverter.Views
         public static readonly DependencyProperty IsPaneOpenProperty =
             DependencyProperty.Register(nameof(IsPaneOpen), typeof(bool), typeof(SettingsWindow), new PropertyMetadata(true));
 
-        private const double PaneOpenWidth = 236;
+        private const double PaneOpenWidth = 260;
         private const double PaneCompactWidth = 56;
         private const string PaneOpenRegistryValue = "SettingsPaneOpen";
 
@@ -100,11 +100,8 @@ namespace FileConverter.Views
             }
 
             string toggleText = open ? Properties.Resources.CollapseMenu : Properties.Resources.ExpandMenu;
-            if (this.Navigation.Template.FindName("PaneToggle", this.Navigation) is Button toggle)
-            {
-                toggle.ToolTip = toggleText;
-                System.Windows.Automation.AutomationProperties.SetName(toggle, toggleText);
-            }
+            this.PaneToggle.ToolTip = toggleText;
+            System.Windows.Automation.AutomationProperties.SetName(this.PaneToggle, toggleText);
 
             // Collapsed, the names move to tooltips.
             foreach (object item in this.Navigation.Items)
