@@ -159,6 +159,12 @@ namespace FileConverter.Views
 
             if (this.TryComputeDropTarget(args, out AbstractTreeNode target, out DragDropTargetPosition position))
             {
+                // Remove the drop indicator while the target item is still in the tree.
+                if (args.Data.GetData("HighlightedItem") is TreeViewItem highlightedItem)
+                {
+                    DropIndicatorAdorner.Clear(highlightedItem);
+                }
+
                 AbstractTreeNode nodeToDrag = (AbstractTreeNode)args.Data.GetData("DragSource");
                 Debug.Assert(nodeToDrag != null, "nodeToDrag != null");
 

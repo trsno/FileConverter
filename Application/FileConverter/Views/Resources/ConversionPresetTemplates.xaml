@@ -604,8 +604,9 @@
                     </Label.Content>
                 </Label>
                 <CheckBox Grid.Row="1" Grid.Column="0" Margin="0,5,0,5"
-                              Content="{x:Static project:Resources.ClampToLowestPowerOfTwoSize}" 
-                              IsChecked="{Binding Settings, ConverterParameter=ImageClampSizePowerOf2|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}" />
+                              IsChecked="{Binding Settings, ConverterParameter=ImageClampSizePowerOf2|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}">
+                    <TextBlock Text="{x:Static project:Resources.ClampToLowestPowerOfTwoSize}" TextWrapping="Wrap" />
+                </CheckBox>
             </Grid>
             <!--Rotate-->
             <Label Content="{x:Static project:Resources.Rotate}" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right"/>
@@ -655,8 +656,9 @@
                 </Label>
 
                 <CheckBox Grid.Row="1" Grid.Column="0" Margin="0,5,0,5"
-                              Content="{x:Static project:Resources.ClampToLowestPowerOfTwoSize}" 
-                              IsChecked="{Binding Settings, ConverterParameter=ImageClampSizePowerOf2|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}" />
+                              IsChecked="{Binding Settings, ConverterParameter=ImageClampSizePowerOf2|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}">
+                    <TextBlock Text="{x:Static project:Resources.ClampToLowestPowerOfTwoSize}" TextWrapping="Wrap" />
+                </CheckBox>
             </Grid>
             <!--Rotate-->
             <Label Content="{x:Static project:Resources.Rotate}" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>

@@ -180,6 +180,14 @@ namespace FileConverter
                 this.Resources[type] = style;
             }
 
+            // Labels (preset editor): primary text when enabled, the theme's disabled text otherwise.
+            var labelStyle = new Style(typeof(Label), this.TryFindResource(typeof(Label)) as Style);
+            labelStyle.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("TextFillColorPrimaryBrush")));
+            var disabledLabel = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            disabledLabel.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("TextFillColorDisabledBrush")));
+            labelStyle.Triggers.Add(disabledLabel);
+            this.Resources[typeof(Label)] = labelStyle;
+
             // Text boxes keep the theme look and get the app's validation error marker.
             var textBoxStyle = new Style(typeof(TextBox), this.TryFindResource(typeof(TextBox)) as Style);
             textBoxStyle.Setters.Add(new Setter(System.Windows.Controls.Validation.ErrorTemplateProperty, this.TryFindResource("ValidationErrorTemplate")));
