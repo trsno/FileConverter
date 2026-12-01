@@ -50,6 +50,10 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{x:Static project:Resources.ConversionQueueTitle}" FontSize="16" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -68,6 +72,10 @@
                     </TextBlock.Style>
                 </TextBlock>
             </StackPanel>
+            <!-- Overall progress: only when the list is longer than the window (cards scrolled out of view). -->
+            <ProgressBar x:Name="OverallProgress" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,8,0" Visibility="Collapsed"
+                         Style="{StaticResource ThinProgressBar}" Value="{Binding OverallProgress, Mode=OneWay}"
+                         AutomationProperties.Name="Overall progress" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Style="{StaticResource IconToolButton}" Padding="7" Command="{Binding ShowDiagnosticsCommand}"
                            ToolTip="{x:Static project:Resources.DiagnosticsButtonTooltip}" AutomationProperties.Name="{x:Static project:Resources.DiagnosticsButtonTooltip}">

@@ -12,12 +12,12 @@ namespace FileConverter.ValueConverters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (!(value is ConversionState))
+            // Recycled (virtualized) cards can be bound to a disconnected item for a moment: no brush then, no exception.
+            if (!(value is ConversionState conversionState))
             {
-                throw new ArgumentException("The value must be a conversion state.");
+                return System.Windows.DependencyProperty.UnsetValue;
             }
 
-            ConversionState conversionState = (ConversionState)value;
             string type = parameter as string;
 
             return Application.Current.Resources[$"{conversionState}{type}Brush"];

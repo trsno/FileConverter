@@ -87,7 +87,7 @@
                     </TextBlock>
                 </Grid>
 
-                <ProgressBar Height="3" MinHeight="3" Margin="0,7,0,1" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                <ProgressBar Style="{StaticResource ThinProgressBar}" Margin="0,7,0,1" Value="{Binding Progress, Mode=OneWay}"
                              Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}, Mode=OneWay}"
                              Visibility="{Binding State, ConverterParameter=|InProgress|Collapsed, Converter={StaticResource EnumEqualsToVisibility}}" />
 

@@ -5,9 +5,10 @@
 - New: Runs on .NET 10 (WPF). The Explorer extension stays .NET Framework 4.8 (SharpShell, loaded in Explorer).
 - New: Dark mode that follows the Windows app theme, with the Fluent theme for controls (upstream #771).
 - New: Portable folder install with publish.ps1 / install.ps1; no MSI.
+- New: Uses the Windows accent color for progress bars, the file being converted and help headings (a red or green accent keeps the amber "converting" color so it is not mistaken for failed or done).
 - New: Windows 11 Settings-style interface (WPF-UI): Mica windows, left navigation, settings cards, toggle switches, preset toolbar, and job cards in the conversion window.
 - New: Sharp on mixed-DPI monitors (per-monitor DPI awareness).
-- New: The conversion window is a compact panel in the bottom right corner of the screen where the conversion started. Its height follows the number of files, up to half the screen, then the list scrolls. It no longer jumps back after being moved, stacks above another conversion window, follows the file being converted and shows "3 of 40 done". Long lists open much faster (500 files: 9 s to 1.5 s).
+- New: The conversion window is a compact panel in the bottom right corner of the screen where the conversion started. Its height follows the number of files, up to half the screen, then the list scrolls. It no longer jumps back after being moved, stacks above another conversion window, follows the file being converted and shows "3 of 40 done". Long lists open much faster (500 files: 9 s to 1.5 s). When the list is longer than the window, a thin overall progress bar appears under the title.
 - New: "Combine to Pdf" preset: select several images and/or PDF files and get one multi-page PDF, in file name order. PDF pages are merged as they are (text stays selectable). Any PDF preset can turn this on with "Combine all selected files into a single PDF". JPEG photos are embedded as they are (no re-encoding) and images are prepared in parallel. The Explorer menu only offers it when several files are selected.
 - Fixes: Closing the conversion window now stops the conversions instead of continuing invisibly in the background.
 - Fixes: ffmpeg no longer keeps running if File Converter crashes or is killed.

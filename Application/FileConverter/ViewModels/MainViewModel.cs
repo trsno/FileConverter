@@ -53,6 +53,24 @@ namespace FileConverter.ViewModels
         }
 
         /// <summary>
+        /// Progress of the whole queue (0..1); finished and failed jobs count as complete.
+        /// </summary>
+        public double OverallProgress
+        {
+            get
+            {
+                ConversionJob[] jobs = this.conversionJobs?.ToArray() ?? System.Array.Empty<ConversionJob>();
+                if (jobs.Length == 0)
+                {
+                    return 0;
+                }
+
+                double sum = jobs.Sum(job => job.State == ConversionState.Done || job.State == ConversionState.Failed ? 1.0 : job.Progress);
+                return sum / jobs.Length;
+            }
+        }
+
+        /// <summary>
         /// Header caption: the auto-exit countdown when there is one, otherwise "3 of 40 done" for several jobs.
         /// </summary>
         public string Subtitle
@@ -160,6 +178,7 @@ namespace FileConverter.ViewModels
             this.ConversionJobs.Remove(job);
             job.PropertyChanged -= this.ConversionJob_PropertyChanged;
             this.OnPropertyChanged(nameof(this.Subtitle));
+            this.OnPropertyChanged(nameof(this.OverallProgress));
         }
 
         private void Close(CancelEventArgs args)
@@ -202,6 +221,7 @@ namespace FileConverter.ViewModels
             }
 
             this.OnPropertyChanged(nameof(this.ConversionJobs));
+            this.OnPropertyChanged(nameof(this.OverallProgress));
         }
 
         private void Application_OnApplicationTerminate(object sender, ApplicationTerminateArgs eventArgs)

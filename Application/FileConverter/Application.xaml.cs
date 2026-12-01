@@ -172,6 +172,8 @@ namespace FileConverter
                 }
             }
 
+            this.ApplyAccentColor(dark);
+
             // The theme gives check boxes and radio buttons MinWidth=120, which breaks the compact preset rows (e.g. Rotate 270°).
             foreach (Type type in new[] { typeof(RadioButton), typeof(CheckBox) })
             {
@@ -192,6 +194,61 @@ namespace FileConverter
             var textBoxStyle = new Style(typeof(TextBox), this.TryFindResource(typeof(TextBox)) as Style);
             textBoxStyle.Setters.Add(new Setter(System.Windows.Controls.Validation.ErrorTemplateProperty, this.TryFindResource("ValidationErrorTemplate")));
             this.Resources[typeof(TextBox)] = textBoxStyle;
+        }
+
+        /// <summary>
+        /// Uses the Windows accent color where it fits: jobs being converted and the help headings (controls, the
+        /// overall progress bar and the selected settings page already follow it through WPF-UI).
+        /// A converting job keeps the amber "pending" color when the accent would read as failed (red) or done (green).
+        /// FILECONVERTER_ACCENT=#RRGGBB overrides the Windows accent, for tests.
+        /// </summary>
+        private void ApplyAccentColor(bool dark)
+        {
+            try
+            {
+                string forcedAccent = Environment.GetEnvironmentVariable("FILECONVERTER_ACCENT");
+                if (!string.IsNullOrEmpty(forcedAccent) && System.Windows.Media.ColorConverter.ConvertFromString(forcedAccent) is System.Windows.Media.Color forcedColor)
+                {
+                    Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
+                        forcedColor,
+                        dark ? Wpf.Ui.Appearance.ApplicationTheme.Dark : Wpf.Ui.Appearance.ApplicationTheme.Light);
+                }
+
+                // The theme's accent text brush is already tuned for contrast on the current background.
+                if (!(this.TryFindResource("AccentTextFillColorPrimaryBrush") is System.Windows.Media.SolidColorBrush accentText))
+                {
+                    return;
+                }
+
+                this.Resources["Markdown_Heading2ForegroundBrush"] = accentText;
+                this.Resources["Markdown_Heading3ForegroundBrush"] = accentText;
+                this.Resources["AccentForegroundBrush"] = accentText;
+
+                double accentHue = Hue(accentText.Color);
+                bool looksFailed = this.TryFindResource("ErrorForegroundColor") is System.Windows.Media.Color error && HueDistance(accentHue, Hue(error)) < 35;
+                bool looksDone = this.TryFindResource("SuccessForegroundColor") is System.Windows.Media.Color success && HueDistance(accentHue, Hue(success)) < 35;
+                bool grayish = Saturation(accentText.Color) < 0.25;
+                if (!looksFailed && !looksDone && !grayish)
+                {
+                    this.Resources["InProgressForegroundBrush"] = accentText;
+                }
+
+                Debug.Log($"Accent {accentText.Color}: in progress uses {(looksFailed || looksDone || grayish ? "the pending color" : "the accent")}.");
+            }
+            catch (Exception exception)
+            {
+                Debug.Log($"Can't apply the accent color: {exception.Message}");
+            }
+
+            static double Hue(System.Windows.Media.Color color) => System.Drawing.Color.FromArgb(color.R, color.G, color.B).GetHue();
+
+            static double Saturation(System.Windows.Media.Color color) => System.Drawing.Color.FromArgb(color.R, color.G, color.B).GetSaturation();
+
+            static double HueDistance(double a, double b)
+            {
+                double distance = Math.Abs(a - b) % 360;
+                return distance > 180 ? 360 - distance : distance;
+            }
         }
 
         protected override void OnExit(ExitEventArgs e)

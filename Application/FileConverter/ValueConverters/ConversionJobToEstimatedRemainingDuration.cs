@@ -12,14 +12,13 @@ namespace FileConverter.ValueConverters
     {
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
-            if (values.Length != 3)
+            // Recycled (virtualized) cards are briefly bound to a disconnected item: values are then DependencyProperty.UnsetValue.
+            if (values == null || values.Length != 3 ||
+                !(values[0] is ConversionState state) || !(values[1] is DateTime startTime) || !(values[2] is float progress))
             {
                 return string.Empty;
             }
 
-            ConversionState state = (ConversionState)values[0];
-            DateTime startTime = (DateTime)values[1];
-            float progress = (float)values[2];
             if (progress <= 0f)
             {
                 return string.Empty;

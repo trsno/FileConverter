@@ -278,6 +278,13 @@ namespace FileConverter.Views
 
         private void JobScroller_ScrollChanged(object sender, ScrollChangedEventArgs args)
         {
+            // Overall progress bar only when some cards are out of view.
+            Visibility overall = this.jobScroller.ScrollableHeight > 0.5 ? Visibility.Visible : Visibility.Collapsed;
+            if (this.OverallProgress.Visibility != overall)
+            {
+                this.OverallProgress.Visibility = overall;
+            }
+
             if (this.isAutoScrolling || args.VerticalChange == 0 || args.ExtentHeightChange != 0 || args.ViewportHeightChange != 0)
             {
                 return;
