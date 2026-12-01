@@ -81,22 +81,9 @@ namespace FileConverterExtension
 
         protected override bool CanShowMenu()
         {
-            this.RefreshExtensionCacheFromSelectedItems();
-
-            PresetReference[] presets = this.PresetReferences;
-            bool severalFiles = this.SelectedItemPaths.Skip(1).Any();
-            foreach (string extension in this.extensionCache)
-            {
-                foreach (PresetReference presetReference in presets)
-                {
-                    if (presetReference.InputTypes.Contains(extension) && (severalFiles || !presetReference.CombinesFiles))
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
+            // Shown only when at least one preset applies to the whole selection.
+            this.RefreshPresetList();
+            return this.menuEntries.Count > 0;
         }
 
         protected override ContextMenuStrip CreateMenu()
@@ -218,7 +205,7 @@ namespace FileConverterExtension
             this.RefreshExtensionCacheFromSelectedItems();
 
             // Activate compatible menu entries.
-            PresetReference[] presets = this.presetReferences;
+            PresetReference[] presets = this.PresetReferences;
             bool severalFiles = this.SelectedItemPaths.Skip(1).Any();
             this.menuEntries.Clear();
             foreach (string extension in this.extensionCache)
@@ -247,10 +234,11 @@ namespace FileConverterExtension
                 }
             }
 
-            // Enable presets compatible with all input files.
+            // List only presets compatible with all input files (folders left empty aren't created).
+            this.menuEntries.RemoveAll(menuEntry => menuEntry.ExtensionRefCount != this.extensionCache.Count);
             foreach (MenuEntry menuEntry in this.menuEntries)
             {
-                menuEntry.Enabled = menuEntry.ExtensionRefCount == this.extensionCache.Count;
+                menuEntry.Enabled = true;
             }
         }
 
