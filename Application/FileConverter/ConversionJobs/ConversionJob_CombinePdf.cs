@@ -1,14 +1,17 @@
-// <copyright file="ConversionJob_CombinePdf.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="ConversionJob_CombinePdf.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverter.ConversionJobs
 {
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Runtime.InteropServices;
     using System.Text;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     using ImageMagick;
 
@@ -33,6 +36,17 @@ namespace FileConverter.ConversionJobs
         {
             string[] sorted = SortInputs(inputFilePaths);
             this.additionalInputFilePaths = sorted.Skip(1).ToArray();
+        }
+
+        public override string InputTooltip
+        {
+            get
+            {
+                const int MaximumLines = 25;
+                var lines = new[] { this.InputFilePath }.Concat(this.additionalInputFilePaths).ToList();
+                string list = string.Join(Environment.NewLine, lines.Take(MaximumLines));
+                return lines.Count > MaximumLines ? list + Environment.NewLine + "\u2026" : list;
+            }
         }
 
         public int InputFileCount => this.additionalInputFilePaths.Length + 1;
@@ -106,38 +120,55 @@ namespace FileConverter.ConversionJobs
             {
                 MagickNET.SetGhostscriptDirectory(AppContext.BaseDirectory);
 
-                // 1. One PDF per input: images are converted, PDFs are used as they are.
-                var parts = new List<string>(inputs.Length);
-                for (int index = 0; index < inputs.Length; index++)
+                // 1. One PDF per input: images are converted (in parallel, page order kept by index), PDFs are used as they are.
+                string[] parts = new string[inputs.Length];
+                int prepared = 0;
+                string failure = null;
+                var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4) };
+                Parallel.For(0, inputs.Length, options, (index, loop) =>
                 {
-                    if (this.CancelIsRequested)
+                    if (this.CancelIsRequested || Volatile.Read(ref failure) != null)
                     {
+                        loop.Stop();
                         return;
                     }
 
                     string input = inputs[index];
-                    this.UserState = string.Format(Properties.Resources.ConversionStateCombineFile, index + 1, inputs.Length);
-                    this.Progress = (float)index / (inputs.Length + 1);
-
                     if (string.Equals(Path.GetExtension(input), ".pdf", StringComparison.OrdinalIgnoreCase))
                     {
-                        parts.Add(input);
-                        continue;
+                        parts[index] = input;
+                    }
+                    else
+                    {
+                        string part = Path.Combine(tempFolder, $"{index:D5}.pdf");
+                        try
+                        {
+                            ConvertImageToPdf(input, part);
+                            parts[index] = part;
+                        }
+                        catch (Exception exception)
+                        {
+                            Debug.Log($"Can't convert '{input}' to PDF: {exception}");
+                            Interlocked.CompareExchange(ref failure, string.Format(Properties.Resources.ErrorCombineFileFailed, Path.GetFileName(input), exception.Message), null);
+                            loop.Stop();
+                            return;
+                        }
                     }
 
-                    string part = Path.Combine(tempFolder, $"{index:D5}.pdf");
-                    try
-                    {
-                        ConvertImageToPdf(input, part);
-                    }
-                    catch (Exception exception)
-                    {
-                        Debug.Log($"Can't convert '{input}' to PDF: {exception}");
-                        this.ConversionFailed(string.Format(Properties.Resources.ErrorCombineFileFailed, Path.GetFileName(input), exception.Message));
-                        return;
-                    }
+                    int done = Interlocked.Increment(ref prepared);
+                    this.UserState = string.Format(Properties.Resources.ConversionStateCombineFile, done, inputs.Length);
+                    this.Progress = (float)done / (inputs.Length + 1);
+                });
 
-                    parts.Add(part);
+                if (failure != null)
+                {
+                    this.ConversionFailed(failure);
+                    return;
+                }
+
+                if (this.CancelIsRequested)
+                {
+                    return;
                 }
 
                 // 2. Merge with Ghostscript into a plain-named temp file ('%' in -sOutputFile is a format specifier), then move it in place.
@@ -228,6 +259,11 @@ namespace FileConverter.ConversionJobs
 
         private static void ConvertImageToPdf(string input, string output)
         {
+            if (JpegExtensions.Contains(Path.GetExtension(input)) && TryWriteJpegPdf(input, output))
+            {
+                return;
+            }
+
             bool isTiff = Path.GetExtension(input).StartsWith(".tif", StringComparison.OrdinalIgnoreCase);
             bool isJpeg = JpegExtensions.Contains(Path.GetExtension(input));
 
@@ -254,7 +290,7 @@ namespace FileConverter.ConversionJobs
 
                     image.Density = new Density(ImageDpi);
 
-                    // Photos stay JPEG (small), everything else is stored losslessly.
+                    // Fallback for JPEGs that can't be embedded as they are (CMYK, mirrored): keep them JPEG at high quality.
                     image.Settings.Compression = isJpeg ? CompressionMethod.JPEG : CompressionMethod.Zip;
                     if (isJpeg)
                     {
@@ -264,6 +300,95 @@ namespace FileConverter.ConversionJobs
 
                 images.Write(output, MagickFormat.Pdf);
             }
+        }
+
+        /// <summary>
+        /// Embeds the JPEG file as it is (DCTDecode, no re-encoding) in a one-page PDF; the EXIF orientation becomes a page rotation.
+        /// Returns false for files this can't represent faithfully (CMYK/YCCK, mirrored orientations), which then go through Magick.
+        /// </summary>
+        private static bool TryWriteJpegPdf(string input, string output)
+        {
+            var info = new MagickImage();
+            info.Ping(input);
+
+            string colorSpace;
+            switch (info.ColorSpace)
+            {
+                case ColorSpace.Gray:
+                case ColorSpace.LinearGray:
+                    colorSpace = "/DeviceGray";
+                    break;
+
+                case ColorSpace.sRGB:
+                case ColorSpace.RGB:
+                case ColorSpace.YCbCr:
+                    colorSpace = "/DeviceRGB";
+                    break;
+
+                default:
+                    return false;
+            }
+
+            int rotate;
+            switch (info.Orientation)
+            {
+                case Orientation.Undefined:
+                case Orientation.TopLeft:
+                    rotate = 0;
+                    break;
+                case Orientation.BottomRight:
+                    rotate = 180;
+                    break;
+                case Orientation.RightTop:
+                    rotate = 90;
+                    break;
+                case Orientation.LeftBottom:
+                    rotate = 270;
+                    break;
+                default:
+                    return false;
+            }
+
+            byte[] jpeg = File.ReadAllBytes(input);
+            uint width = info.Width;
+            uint height = info.Height;
+            string pageWidth = (width * 72.0 / ImageDpi).ToString("0.###", CultureInfo.InvariantCulture);
+            string pageHeight = (height * 72.0 / ImageDpi).ToString("0.###", CultureInfo.InvariantCulture);
+            string content = $"q {pageWidth} 0 0 {pageHeight} 0 0 cm /Im0 Do Q";
+
+            using (var stream = new FileStream(output, FileMode.Create, FileAccess.Write))
+            {
+                var offsets = new long[6];
+                void Write(string text)
+                {
+                    byte[] bytes = Encoding.ASCII.GetBytes(text);
+                    stream.Write(bytes, 0, bytes.Length);
+                }
+
+                Write("%PDF-1.4\n");
+                offsets[1] = stream.Position;
+                Write("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+                offsets[2] = stream.Position;
+                Write("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+                offsets[3] = stream.Position;
+                Write($"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {pageWidth} {pageHeight}] /Rotate {rotate} /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+                offsets[4] = stream.Position;
+                Write($"4 0 obj\n<< /Type /XObject /Subtype /Image /Width {width} /Height {height} /ColorSpace {colorSpace} /BitsPerComponent 8 /Filter /DCTDecode /Length {jpeg.Length} >>\nstream\n");
+                stream.Write(jpeg, 0, jpeg.Length);
+                Write("\nendstream\nendobj\n");
+                offsets[5] = stream.Position;
+                Write($"5 0 obj\n<< /Length {content.Length} >>\nstream\n{content}\nendstream\nendobj\n");
+                long xref = stream.Position;
+                Write("xref\n0 6\n0000000000 65535 f \n");
+                for (int index = 1; index <= 5; index++)
+                {
+                    Write($"{offsets[index]:D10} 00000 n \n");
+                }
+
+                Write($"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+            }
+
+            return true;
         }
 
         private bool RunGhostscript(IReadOnlyList<string> parts, string output, string tempFolder)

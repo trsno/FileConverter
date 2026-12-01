@@ -583,4 +583,34 @@ utilisez MAJ pour une version en majuscules</value>
   <data name="ErrorCantLoadSettings" xml:space="preserve">
     <value>Impossible de charger la configuration de File Converter. Voulez vous appliquer la configuration par défaut ?</value>
   </data>
+  <data name="ConversionQueueProgress" xml:space="preserve">
+    <value>{0} sur {1} terminé(s)</value>
+  </data>
+  <data name="CombinePdfFiles" xml:space="preserve">
+    <value>Combiner tous les fichiers sélectionnés en un seul PDF</value>
+  </data>
+  <data name="CombinePdfFilesDescription" xml:space="preserve">
+    <value>Les images et les fichiers PDF sont fusionnés en un seul document, dans l'ordre des noms de fichiers. Le résultat porte le nom du premier fichier.</value>
+  </data>
+  <data name="CombinedFromFiles" xml:space="preserve">
+    <value>{0} + {1} autre(s)</value>
+  </data>
+  <data name="ConversionStateCombineFile" xml:space="preserve">
+    <value>Préparation {0}/{1}</value>
+  </data>
+  <data name="ConversionStateCombinePages" xml:space="preserve">
+    <value>Fusion</value>
+  </data>
+  <data name="ErrorCombineUnsupportedInput" xml:space="preserve">
+    <value>{0} ne peut pas être combiné dans un PDF (seuls les images et les fichiers PDF le peuvent).</value>
+  </data>
+  <data name="ErrorCombineInputMissing" xml:space="preserve">
+    <value>{0} n'existe plus.</value>
+  </data>
+  <data name="ErrorCombineFileFailed" xml:space="preserve">
+    <value>Impossible de lire {0} : {1}</value>
+  </data>
+  <data name="ErrorCombineMergeFailed" xml:space="preserve">
+    <value>Impossible de combiner les fichiers PDF. {0}</value>
+  </data>
 </root>

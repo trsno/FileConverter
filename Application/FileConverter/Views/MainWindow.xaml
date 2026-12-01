@@ -30,7 +30,7 @@
             ProgressValue="{Binding ConversionJobs, Converter={StaticResource ConversionJobsToProgressValue}}" />
     </Window.TaskbarItemInfo>
 
-    <Grid>
+    <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -53,14 +53,14 @@
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{x:Static project:Resources.ConversionQueueTitle}" FontSize="16" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                <TextBlock Text="{Binding InformationMessage}" Margin="0,1,0,0">
+                <TextBlock Text="{Binding Subtitle}" Margin="0,1,0,0">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding InformationMessage}" Value="">
+                                <DataTrigger Binding="{Binding Subtitle}" Value="">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding InformationMessage}" Value="{x:Null}">
+                                <DataTrigger Binding="{Binding Subtitle}" Value="{x:Null}">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -80,14 +80,28 @@
             </StackPanel>
         </Grid>
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="12,0,12,12">
-            <ItemsControl ItemsSource="{Binding ConversionJobs}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <controls:ConversionJobControl Margin="0,0,0,4" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        <!-- Virtualized: only the visible cards exist, so a 500-file conversion opens as fast as a 5-file one. -->
+        <ItemsControl x:Name="JobList" Grid.Row="2" ItemsSource="{Binding ConversionJobs}"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                      VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True">
+            <ItemsControl.Template>
+                <ControlTemplate TargetType="ItemsControl">
+                    <ScrollViewer x:Name="JobScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  CanContentScroll="True" Focusable="False" Padding="12,0,12,12">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <controls:ConversionJobControl Margin="0,0,0,4" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </ui:FluentWindow>

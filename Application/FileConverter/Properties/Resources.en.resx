@@ -628,4 +628,7 @@ use maj for uppercase version</value>
   <data name="ErrorCombineMergeFailed" xml:space="preserve">
     <value>Can't combine the PDF files. {0}</value>
   </data>
+  <data name="ConversionQueueProgress" xml:space="preserve">
+    <value>{0} of {1} done</value>
+  </data>
 </root>

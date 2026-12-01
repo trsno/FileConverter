@@ -496,7 +496,11 @@ namespace FileConverter
                 Debug.Log($"Create jobs for conversion preset: '{conversionPreset.FullName}'");
                 try
                 {
-                    if (conversionPreset.OutputType == OutputType.Pdf &&
+                    if (filePaths.Count == 0)
+                    {
+                        Debug.Log("No input file.");
+                    }
+                    else if (conversionPreset.OutputType == OutputType.Pdf &&
                         conversionPreset.GetSettingsValue<bool>(ConversionPreset.ConversionSettingKeys.PdfCombineFiles))
                     {
                         // One job for the whole selection: a single multi-page PDF.

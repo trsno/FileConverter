@@ -45,7 +45,33 @@ namespace FileConverter.ViewModels
 
             private set
             {
-                this.SetProperty(ref this.informationMessage, value);
+                if (this.SetProperty(ref this.informationMessage, value))
+                {
+                    this.OnPropertyChanged(nameof(this.Subtitle));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Header caption: the auto-exit countdown when there is one, otherwise "3 of 40 done" for several jobs.
+        /// </summary>
+        public string Subtitle
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(this.informationMessage))
+                {
+                    return this.informationMessage;
+                }
+
+                ConversionJob[] jobs = this.conversionJobs?.ToArray() ?? System.Array.Empty<ConversionJob>();
+                if (jobs.Length < 2)
+                {
+                    return string.Empty;
+                }
+
+                int finished = jobs.Count(job => job.State == ConversionState.Done || job.State == ConversionState.Failed);
+                return string.Format(Properties.Resources.ConversionQueueProgress, finished, jobs.Length);
             }
         }
 
@@ -133,6 +159,7 @@ namespace FileConverter.ViewModels
 
             this.ConversionJobs.Remove(job);
             job.PropertyChanged -= this.ConversionJob_PropertyChanged;
+            this.OnPropertyChanged(nameof(this.Subtitle));
         }
 
         private void Close(CancelEventArgs args)
@@ -167,7 +194,11 @@ namespace FileConverter.ViewModels
             {
                 // "Remove from queue" is only allowed for Ready jobs: re-evaluate when a job changes state.
                 // State changes come from conversion threads; command state must be updated on the UI thread.
-                System.Windows.Application.Current?.Dispatcher.BeginInvoke(new System.Action(() => this.removeJobCommand?.NotifyCanExecuteChanged()));
+                System.Windows.Application.Current?.Dispatcher.BeginInvoke(new System.Action(() =>
+                {
+                    this.removeJobCommand?.NotifyCanExecuteChanged();
+                    this.OnPropertyChanged(nameof(this.Subtitle));
+                }));
             }
 
             this.OnPropertyChanged(nameof(this.ConversionJobs));

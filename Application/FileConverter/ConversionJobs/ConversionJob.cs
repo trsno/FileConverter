@@ -73,6 +73,11 @@ namespace FileConverter.ConversionJobs
         /// <summary>
         /// What the conversion window shows as the source ("photo.jpg", or "photo.jpg + 3 more" for combined jobs).
         /// </summary>
+        /// <summary>
+        /// Tooltip of the source line: the input path (every input for combined jobs).
+        /// </summary>
+        public virtual string InputTooltip => string.IsNullOrEmpty(this.initialInputPath) ? this.InputFilePath : this.initialInputPath;
+
         public virtual string InputSummary => System.IO.Path.GetFileName(string.IsNullOrEmpty(this.initialInputPath) ? this.InputFilePath : this.initialInputPath);
 
         public string OutputFilePath

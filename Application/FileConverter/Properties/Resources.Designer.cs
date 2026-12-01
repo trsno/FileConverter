@@ -1696,5 +1696,14 @@ namespace FileConverter.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} done.
+        /// </summary>
+        public static string ConversionQueueProgress {
+            get {
+                return ResourceManager.GetString("ConversionQueueProgress", resourceCulture);
+            }
+        }
+        
     }
 }

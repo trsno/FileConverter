@@ -71,12 +71,12 @@
                                Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}}" />
 
                     <TextBlock Grid.Row="1" FontSize="11.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
-                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" ToolTip="{Binding InputFilePath}">
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" ToolTip="{Binding InputTooltip}">
                         <Run Text="{x:Static project:Resources.ConvertedFrom}" />
                         <Run Text="{Binding InputSummary, Mode=OneWay}" />
                     </TextBlock>
                     <TextBlock Grid.Row="1" Grid.Column="1" FontSize="11.5" TextWrapping="NoWrap" Margin="10,2,0,0" HorizontalAlignment="Right"
-                               Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                         <TextBlock.Text>
                             <MultiBinding Converter="{StaticResource ConversionJobToEstimatedRemainingDuration}" Mode="OneWay">
                                 <Binding Path="State" Mode="OneWay"/>
