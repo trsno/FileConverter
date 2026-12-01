@@ -341,6 +341,7 @@ namespace FileConverter.ConversionJobs
 
             this.StartTime = DateTime.Now;
             this.State = ConversionState.InProgress;
+            this.UserState = Properties.Resources.ConversionStateConversion; // Jobs refine this with their own steps.
             
             try
             {

@@ -13,18 +13,17 @@
         <conversionJobs:ConversionJob />
     </d:DesignProperties.DataContext>
 
-    <!-- One job = one Windows 11 card: state icon, output file, source, progress and an action button. -->
-    <Border Style="{StaticResource SettingsCard}" Margin="0" Padding="16,12,10,12">
+    <!-- One job = one compact card: state icon | name, source, status + thin progress | action button. -->
+    <Border Style="{StaticResource SettingsCard}" Margin="0" Padding="12,9,6,9">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="220"/>
-                <ColumnDefinition Width="44"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <!-- State icon -->
-            <ui:SymbolIcon x:Name="StateIcon" Grid.Column="0" FontSize="26" Margin="0,0,14,0" VerticalAlignment="Center"
+            <ui:SymbolIcon x:Name="StateIcon" Grid.Column="0" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Center"
                            Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}}">
                 <ui:SymbolIcon.Style>
                     <Style TargetType="{x:Type ui:SymbolIcon}">
@@ -46,24 +45,54 @@
                 </ui:SymbolIcon.Style>
             </ui:SymbolIcon>
 
-            <!-- File names -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock ToolTip="{Binding OutputFilePath}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                           Foreground="{DynamicResource TextFillColorPrimaryBrush}">
-                    <TextBlock.Text>
-                        <MultiBinding Converter="{StaticResource PathPart}" Mode="OneWay">
-                            <Binding Path="OutputFilePath" Mode="OneWay" />
-                            <Binding Path="InputFilePath" Mode="OneWay" />
-                        </MultiBinding>
-                    </TextBlock.Text>
-                </TextBlock>
-                <TextBlock Style="{StaticResource Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding InputFilePath}" Margin="0,2,0,0">
-                    <Run Text="{x:Static project:Resources.ConvertedFrom}" />
-                    <Run Text="{Binding InputSummary, Mode=OneWay}" />
-                    <Run Text="·" />
-                    <Run Text="{Binding InputFilePath, Mode=OneWay, Converter={StaticResource PathPart}, ConverterParameter=Directory}" />
-                </TextBlock>
-                <TextBlock Text="{Binding ErrorMessage}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                <!-- Row 1: output file name | state.  Row 2: source | remaining time. -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock ToolTip="{Binding OutputFilePath}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource PathPart}" Mode="OneWay">
+                                <Binding Path="OutputFilePath" Mode="OneWay" />
+                                <Binding Path="InputFilePath" Mode="OneWay" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Grid.Column="1" Text="{Binding UserState}" FontSize="12" FontWeight="SemiBold" Margin="10,0,0,0"
+                               MaxWidth="170" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                               Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}}" />
+
+                    <TextBlock Grid.Row="1" FontSize="11.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" ToolTip="{Binding InputFilePath}">
+                        <Run Text="{x:Static project:Resources.ConvertedFrom}" />
+                        <Run Text="{Binding InputSummary, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Grid.Row="1" Grid.Column="1" FontSize="11.5" TextWrapping="NoWrap" Margin="10,2,0,0" HorizontalAlignment="Right"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource ConversionJobToEstimatedRemainingDuration}" Mode="OneWay">
+                                <Binding Path="State" Mode="OneWay"/>
+                                <Binding Path="StartTime" Mode="OneWay"/>
+                                <Binding Path="Progress" Mode="OneWay"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </Grid>
+
+                <ProgressBar Height="3" MinHeight="3" Margin="0,7,0,1" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                             Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}, Mode=OneWay}"
+                             Visibility="{Binding State, ConverterParameter=|InProgress|Collapsed, Converter={StaticResource EnumEqualsToVisibility}}" />
+
+                <!-- Error -->
+                <TextBlock Text="{Binding ErrorMessage}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"
                            Foreground="{DynamicResource SystemFillColorCriticalBrush}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
@@ -80,39 +109,19 @@
                 </TextBlock>
             </StackPanel>
 
-            <!-- State + progress -->
-            <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" TextWrapping="NoWrap">
-                        <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource ConversionJobToEstimatedRemainingDuration}" Mode="OneWay">
-                                <Binding Path="State" Mode="OneWay"/>
-                                <Binding Path="StartTime" Mode="OneWay"/>
-                                <Binding Path="Progress" Mode="OneWay"/>
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
-                    <TextBlock Text="{Binding UserState}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                               Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}}" />
-                </DockPanel>
-                <ProgressBar Height="4" Margin="0,8,0,0" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
-                             Foreground="{Binding State, ConverterParameter=Foreground, Converter={StaticResource ConversionStateToBrush}, Mode=OneWay}"
-                             Visibility="{Binding State, ConverterParameter=|Failed|Visible;Hidden, Converter={StaticResource EnumEqualsToVisibility}}" />
-            </StackPanel>
-
             <!-- Actions -->
-            <Button Grid.Column="3" Style="{StaticResource IconToolButton}" Padding="9" HorizontalAlignment="Right" VerticalAlignment="Center"
+            <Button Grid.Column="2" Style="{StaticResource IconToolButton}" Padding="6" VerticalAlignment="Center"
                        Visibility="{Binding State, ConverterParameter=|InProgress|Collapsed, Converter={StaticResource EnumEqualsToVisibility}}"
                        Command="{Binding CancelCommand}" ToolTip="{x:Static project:Resources.CancelJobTooltip}"
                        AutomationProperties.Name="{x:Static project:Resources.CancelJobTooltip}">
-                <ui:SymbolIcon Symbol="Dismiss24" FontSize="18" />
+                <ui:SymbolIcon Symbol="Dismiss24" FontSize="14" />
             </Button>
-            <Button Grid.Column="3" Style="{StaticResource IconToolButton}" Padding="9" HorizontalAlignment="Right" VerticalAlignment="Center"
+            <Button Grid.Column="2" Style="{StaticResource IconToolButton}" Padding="6" VerticalAlignment="Center"
                        Visibility="{Binding State, ConverterParameter=|Ready|Collapsed, Converter={StaticResource EnumEqualsToVisibility}}"
                        Command="{Binding DataContext.RemoveJobCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                        CommandParameter="{Binding}" ToolTip="{x:Static project:Resources.RemoveFromQueueTooltip}"
                        AutomationProperties.Name="{x:Static project:Resources.RemoveFromQueueTooltip}">
-                <ui:SymbolIcon Symbol="Delete24" FontSize="18" />
+                <ui:SymbolIcon Symbol="Delete24" FontSize="14" />
             </Button>
         </Grid>
     </Border>
