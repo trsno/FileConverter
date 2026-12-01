@@ -156,8 +156,11 @@ namespace FileConverter.ConversionJobs
                     }
 
                     int done = Interlocked.Increment(ref prepared);
-                    this.UserState = string.Format(Properties.Resources.ConversionStateCombineFile, done, inputs.Length);
-                    this.Progress = (float)done / (inputs.Length + 1);
+                    if (!this.CancelIsRequested && this.State == ConversionState.InProgress)
+                    {
+                        this.UserState = string.Format(Properties.Resources.ConversionStateCombineFile, done, inputs.Length);
+                        this.Progress = (float)done / (inputs.Length + 1);
+                    }
                 });
 
                 if (failure != null)
@@ -168,6 +171,8 @@ namespace FileConverter.ConversionJobs
 
                 if (this.CancelIsRequested)
                 {
+                    // Workers still running when Cancel was pressed may have overwritten the state text.
+                    this.UserState = Properties.Resources.ConversionStateFailed;
                     return;
                 }
 
@@ -308,8 +313,14 @@ namespace FileConverter.ConversionJobs
         /// </summary>
         private static bool TryWriteJpegPdf(string input, string output)
         {
-            var info = new MagickImage();
+            using var info = new MagickImage();
             info.Ping(input);
+
+            // The extension can lie (a PNG renamed .jpg): embed only real JPEG data.
+            if (info.Format != MagickFormat.Jpeg && info.Format != MagickFormat.Jpg)
+            {
+                return false;
+            }
 
             string colorSpace;
             switch (info.ColorSpace)
