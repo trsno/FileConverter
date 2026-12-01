@@ -697,4 +697,7 @@ use maj for uppercase version</value>
   <data name="ExpandMenu" xml:space="preserve">
     <value>Expand menu</value>
   </data>
+  <data name="ErrorCantReadPdf" xml:space="preserve">
+    <value>Can't read the pages of this PDF.</value>
+  </data>
 </root>

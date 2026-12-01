@@ -1759,5 +1759,14 @@ namespace FileConverter.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Can't read the pages of this PDF..
+        /// </summary>
+        public static string ErrorCantReadPdf {
+            get {
+                return ResourceManager.GetString("ErrorCantReadPdf", resourceCulture);
+            }
+        }
+        
     }
 }

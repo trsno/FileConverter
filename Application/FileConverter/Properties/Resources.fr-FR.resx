@@ -631,4 +631,7 @@ utilisez MAJ pour une version en majuscules</value>
   <data name="ExpandMenu" xml:space="preserve">
     <value>Développer le menu</value>
   </data>
+  <data name="ErrorCantReadPdf" xml:space="preserve">
+    <value>Impossible de lire les pages de ce PDF.</value>
+  </data>
 </root>

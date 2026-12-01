@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Settings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SerializationVersion="4">
     <MaximumNumberOfSimultaneousConversions>2</MaximumNumberOfSimultaneousConversions>
     <ConversionPreset Name="To Mkv" OutputType="Mkv" IsDefaultSettings="true">
@@ -585,24 +585,48 @@
         <Settings Key="ImageMaximumSize" Value="0" />
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
-    <ConversionPreset Name="To Png (paged)" OutputType="Png" IsDefaultSettings="true">
-        <InputTypes>xcf</InputTypes>
+    <ConversionPreset Name="Split pages/To Jpg" OutputType="Jpg" IsDefaultSettings="true">
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>tif</InputTypes>
+        <InputTypes>tiff</InputTypes>
         <InputTypes>doc</InputTypes>
         <InputTypes>docx</InputTypes>
         <InputTypes>odp</InputTypes>
         <InputTypes>ods</InputTypes>
         <InputTypes>odt</InputTypes>
-        <InputTypes>pdf</InputTypes>
         <InputTypes>ppt</InputTypes>
         <InputTypes>pptx</InputTypes>
         <InputTypes>xls</InputTypes>
         <InputTypes>xlsx</InputTypes>
+        <InputTypes>xcf</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <Settings Key="ImageQuality" Value="85" />
+        <Settings Key="ImageScale" Value="1" />
+        <Settings Key="ImageRotation" Value="0" />
+        <Settings Key="ImageClampSizePowerOf2" Value="False" />
+        <Settings Key="ImageMaximumSize" Value="0" />
+        <OutputFileNameTemplate>(p)(f)\(f) (n:i)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Split pages/To Png" OutputType="Png" IsDefaultSettings="true">
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>tif</InputTypes>
+        <InputTypes>tiff</InputTypes>
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odp</InputTypes>
+        <InputTypes>ods</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>ppt</InputTypes>
+        <InputTypes>pptx</InputTypes>
+        <InputTypes>xls</InputTypes>
+        <InputTypes>xlsx</InputTypes>
+        <InputTypes>xcf</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="ImageScale" Value="1" />
         <Settings Key="ImageRotation" Value="0" />
         <Settings Key="ImageClampSizePowerOf2" Value="False" />
         <Settings Key="ImageMaximumSize" Value="0" />
-        <OutputFileNameTemplate>(p)(f) (n:i) of (n:c)</OutputFileNameTemplate>
+        <OutputFileNameTemplate>(p)(f)\(f) (n:i)</OutputFileNameTemplate>
     </ConversionPreset>
     <ConversionPreset Name="To Webp" OutputType="Webp" IsDefaultSettings="true">
         <InputTypes>xcf</InputTypes>

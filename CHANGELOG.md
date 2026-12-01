@@ -7,6 +7,8 @@
 - New: Portable folder install with publish.ps1 / install.ps1; no MSI.
 - New: Settings navigation can be collapsed to icons with the menu button (remembered).
 - Change: About shows this fork; the original author, links and donation moved to a collapsed Credits section.
+- New: "Split pages" presets (To Jpg, To Png) save every page of a PDF, multi-page TIFF or Office document as images in a folder named after the file. They replace "To Png (paged)".
+- Fix: Converting a PDF to images produced only the first page. Pages are now rendered by Ghostscript one at a time (faster page count, much less memory on long documents).
 - Change: The Explorer menu lists only presets that apply to every selected file (no more greyed-out entries); it doesn't appear when none do.
 - New: Explorer menu icons by kind of output (image, animation, video, audio, PDF, combine), filled Fluent System Icons drawn as vectors. Turn off with the DisplayPresetIcons registry value.
 - New: Uses the Windows accent color for progress bars, the file being converted and help headings (a red or green accent keeps the amber "converting" color so it is not mistaken for failed or done).
