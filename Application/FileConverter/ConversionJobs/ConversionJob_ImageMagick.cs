@@ -299,7 +299,7 @@ namespace FileConverter.ConversionJobs
                     {
                         // JPEG has no alpha channel: flatten on white instead of letting transparent areas turn black (upstream #627, #782).
                         image.BackgroundColor = MagickColors.White;
-                        image.Alpha(AlphaOption.Remove);
+                        image.Alpha(AlphaAction.Remove);
                     }
 
                     image.Quality = this.ConversionPreset.GetSettingsValue<uint>(ConversionPreset.ConversionSettingKeys.ImageQuality);

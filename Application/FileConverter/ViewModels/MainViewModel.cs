@@ -1,9 +1,10 @@
-// <copyright file="MainViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="MainViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverter.ViewModels
 {
     using System.Collections.ObjectModel;
     using System.ComponentModel;
+    using System.Linq;
     using System.Windows.Input;
 
     using CommunityToolkit.Mvvm.ComponentModel;
@@ -136,6 +137,21 @@ namespace FileConverter.ViewModels
 
         private void Close(CancelEventArgs args)
         {
+            // Closing the window stops the conversions: otherwise the process keeps converting the whole queue with no
+            // window left to show progress or cancel it.
+            IConversionService conversionService = Ioc.Default.GetRequiredService<IConversionService>();
+            foreach (ConversionJob job in this.ConversionJobs.ToArray())
+            {
+                if (job.State == ConversionState.Ready)
+                {
+                    conversionService.RemoveConversionJob(job);
+                }
+                else if (job.State == ConversionState.InProgress)
+                {
+                    job.Cancel();
+                }
+            }
+
             INavigationService navigationService = Ioc.Default.GetRequiredService<INavigationService>();
             navigationService.Close(Pages.Main, args != null);
         }
@@ -145,6 +161,13 @@ namespace FileConverter.ViewModels
             if (eventArgs.PropertyName != "State" && eventArgs.PropertyName != "Progress")
             {
                 return;
+            }
+
+            if (eventArgs.PropertyName == "State")
+            {
+                // "Remove from queue" is only allowed for Ready jobs: re-evaluate when a job changes state.
+                // State changes come from conversion threads; command state must be updated on the UI thread.
+                System.Windows.Application.Current?.Dispatcher.BeginInvoke(new System.Action(() => this.removeJobCommand?.NotifyCanExecuteChanged()));
             }
 
             this.OnPropertyChanged(nameof(this.ConversionJobs));
