@@ -59,7 +59,7 @@
                 </TextBlock>
                 <TextBlock Style="{StaticResource Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding InputFilePath}" Margin="0,2,0,0">
                     <Run Text="{x:Static project:Resources.ConvertedFrom}" />
-                    <Run Text="{Binding InputFilePath, Mode=OneWay, Converter={StaticResource PathPart}}" />
+                    <Run Text="{Binding InputSummary, Mode=OneWay}" />
                     <Run Text="·" />
                     <Run Text="{Binding InputFilePath, Mode=OneWay, Converter={StaticResource PathPart}, ConverterParameter=Directory}" />
                 </TextBlock>

@@ -1615,5 +1615,86 @@ namespace FileConverter.Properties {
                 return ResourceManager.GetString("ZeroDegreesRotationTooltip", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Combine all selected files into a single PDF.
+        /// </summary>
+        public static string CombinePdfFiles {
+            get {
+                return ResourceManager.GetString("CombinePdfFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Images and PDF files are merged into one document, in file name order. The output is named after the first file..
+        /// </summary>
+        public static string CombinePdfFilesDescription {
+            get {
+                return ResourceManager.GetString("CombinePdfFilesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} + {1} more.
+        /// </summary>
+        public static string CombinedFromFiles {
+            get {
+                return ResourceManager.GetString("CombinedFromFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preparing {0}/{1}.
+        /// </summary>
+        public static string ConversionStateCombineFile {
+            get {
+                return ResourceManager.GetString("ConversionStateCombineFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Combining.
+        /// </summary>
+        public static string ConversionStateCombinePages {
+            get {
+                return ResourceManager.GetString("ConversionStateCombinePages", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't be combined into a PDF (only images and PDF files can)..
+        /// </summary>
+        public static string ErrorCombineUnsupportedInput {
+            get {
+                return ResourceManager.GetString("ErrorCombineUnsupportedInput", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} no longer exists..
+        /// </summary>
+        public static string ErrorCombineInputMissing {
+            get {
+                return ResourceManager.GetString("ErrorCombineInputMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't read {0}: {1}.
+        /// </summary>
+        public static string ErrorCombineFileFailed {
+            get {
+                return ResourceManager.GetString("ErrorCombineFileFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't combine the PDF files. {0}.
+        /// </summary>
+        public static string ErrorCombineMergeFailed {
+            get {
+                return ResourceManager.GetString("ErrorCombineMergeFailed", resourceCulture);
+            }
+        }
+        
     }
 }

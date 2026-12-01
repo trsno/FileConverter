@@ -496,6 +496,15 @@ namespace FileConverter
                 Debug.Log($"Create jobs for conversion preset: '{conversionPreset.FullName}'");
                 try
                 {
+                    if (conversionPreset.OutputType == OutputType.Pdf &&
+                        conversionPreset.GetSettingsValue<bool>(ConversionPreset.ConversionSettingKeys.PdfCombineFiles))
+                    {
+                        // One job for the whole selection: a single multi-page PDF.
+                        conversionService.RegisterConversionJob(new ConversionJob_CombinePdf(conversionPreset, filePaths));
+                        this.needToRunConversionThread = true;
+                        return;
+                    }
+
                     for (int index = 0; index < filePaths.Count; index++)
                     {
                         string inputFilePath = filePaths[index];

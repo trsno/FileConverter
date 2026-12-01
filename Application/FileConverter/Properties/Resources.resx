@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -648,5 +648,32 @@ use maj for uppercase version</value>
   </data>
   <data name="ProgressiveJpeg" xml:space="preserve">
     <value>Progressive JPEG</value>
+  </data>
+  <data name="CombinePdfFiles" xml:space="preserve">
+    <value>Combine all selected files into a single PDF</value>
+  </data>
+  <data name="CombinePdfFilesDescription" xml:space="preserve">
+    <value>Images and PDF files are merged into one document, in file name order. The output is named after the first file.</value>
+  </data>
+  <data name="CombinedFromFiles" xml:space="preserve">
+    <value>{0} + {1} more</value>
+  </data>
+  <data name="ConversionStateCombineFile" xml:space="preserve">
+    <value>Preparing {0}/{1}</value>
+  </data>
+  <data name="ConversionStateCombinePages" xml:space="preserve">
+    <value>Combining</value>
+  </data>
+  <data name="ErrorCombineUnsupportedInput" xml:space="preserve">
+    <value>{0} can't be combined into a PDF (only images and PDF files can).</value>
+  </data>
+  <data name="ErrorCombineInputMissing" xml:space="preserve">
+    <value>{0} no longer exists.</value>
+  </data>
+  <data name="ErrorCombineFileFailed" xml:space="preserve">
+    <value>Can't read {0}: {1}</value>
+  </data>
+  <data name="ErrorCombineMergeFailed" xml:space="preserve">
+    <value>Can't combine the PDF files. {0}</value>
   </data>
 </root>

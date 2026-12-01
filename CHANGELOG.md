@@ -7,6 +7,7 @@
 - New: Portable folder install with publish.ps1 / install.ps1; no MSI.
 - New: Windows 11 Settings-style interface (WPF-UI): Mica windows, left navigation, settings cards, toggle switches, preset toolbar, and job cards in the conversion window.
 - New: Sharp on mixed-DPI monitors (per-monitor DPI awareness).
+- New: "Combine to Pdf" preset: select several images and/or PDF files and get one multi-page PDF, in file name order. PDF pages are merged as they are (text stays selectable). Any PDF preset can turn this on with "Combine all selected files into a single PDF".
 - Fixes: Closing the conversion window now stops the conversions instead of continuing invisibly in the background.
 - Fixes: ffmpeg no longer keeps running if File Converter crashes or is killed.
 - Fixes: "Remove from queue" was always disabled.

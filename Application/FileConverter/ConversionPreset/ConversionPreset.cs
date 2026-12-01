@@ -570,6 +570,7 @@ namespace FileConverter
 
                 // Documents
                 case OutputType.Pdf:
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.PdfCombineFiles, "False");
                     break;
 
                 default:
@@ -635,6 +636,7 @@ namespace FileConverter
             public const string ImageRotation = "ImageRotation";
             public const string ImageClampSizePowerOf2 = "ImageClampSizePowerOf2";
             public const string ImageMaximumSize = "ImageMaximumSize";
+            public const string PdfCombineFiles = "PdfCombineFiles";
             public const string VideoQuality = "VideoQuality";
             public const string VideoEncodingSpeed = "VideoEncodingSpeed";
             public const string VideoScale = "VideoScale";

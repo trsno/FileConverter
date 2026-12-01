@@ -70,6 +70,11 @@ namespace FileConverter.ConversionJobs
             set;
         }
 
+        /// <summary>
+        /// What the conversion window shows as the source ("photo.jpg", or "photo.jpg + 3 more" for combined jobs).
+        /// </summary>
+        public virtual string InputSummary => System.IO.Path.GetFileName(string.IsNullOrEmpty(this.initialInputPath) ? this.InputFilePath : this.initialInputPath);
+
         public string OutputFilePath
         {
             get

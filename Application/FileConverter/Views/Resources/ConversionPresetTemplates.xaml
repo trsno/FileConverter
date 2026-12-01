@@ -675,6 +675,18 @@
         </Grid>
     </DataTemplate>
 
+    <DataTemplate x:Key="PdfSettingsDataTemplate" DataType="{x:Type fileConverter:ConversionPreset}">
+        <CheckBox VerticalAlignment="Center" ToolTip="{x:Static project:Resources.CombinePdfFilesDescription}"
+                  AutomationProperties.Name="{x:Static project:Resources.CombinePdfFiles}"
+                  IsChecked="{Binding Settings, ConverterParameter=PdfCombineFiles|System.Boolean, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}">
+            <StackPanel>
+                <TextBlock Text="{x:Static project:Resources.CombinePdfFiles}" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Static project:Resources.CombinePdfFilesDescription}" TextWrapping="Wrap" FontSize="12"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </CheckBox>
+    </DataTemplate>
+
     <Style x:Key="OutputTypeSelectorStyle" TargetType="{x:Type ContentControl}">
         <Setter Property="ContentTemplate" Value="{StaticResource EmptyDataTemplate}"/>
         <Style.Triggers>
@@ -695,6 +707,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding OutputType}" Value="Gif">
                 <Setter Property="ContentTemplate" Value="{StaticResource GifSettingsDataTemplate}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding OutputType}" Value="Pdf">
+                <Setter Property="ContentTemplate" Value="{StaticResource PdfSettingsDataTemplate}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding OutputType}" Value="Jpg">
                 <Setter Property="ContentTemplate" Value="{StaticResource JpgSettingsDataTemplate}"/>
