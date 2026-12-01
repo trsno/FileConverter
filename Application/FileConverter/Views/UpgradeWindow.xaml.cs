@@ -4,7 +4,7 @@ namespace FileConverter.Views
 {
     using System.Windows;
 
-    public partial class UpgradeWindow : Window
+    public partial class UpgradeWindow : Wpf.Ui.Controls.FluentWindow
     {
         public UpgradeWindow()
         {

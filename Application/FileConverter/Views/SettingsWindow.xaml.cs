@@ -14,7 +14,7 @@ namespace FileConverter.Views
     /// <summary>
     /// Interaction logic for Settings.
     /// </summary>
-    public partial class SettingsWindow : Window
+    public partial class SettingsWindow : Wpf.Ui.Controls.FluentWindow
     {
         private TextBox selectedPresetNameTextBox;
         private TextBox selectedFolderNameTextBox;
@@ -110,7 +110,7 @@ namespace FileConverter.Views
 
                 if (dataObj.GetData("HighlightedItem") is TreeViewItem highlightedItem)
                 {
-                    highlightedItem.BorderThickness = new Thickness(0);
+                    DropIndicatorAdorner.Clear(highlightedItem);
                 }
             }
         }
@@ -122,7 +122,7 @@ namespace FileConverter.Views
 
             if (args.Data.GetData("HighlightedItem") is TreeViewItem highlightedItem)
             {
-                highlightedItem.BorderThickness = new Thickness(0);
+                DropIndicatorAdorner.Clear(highlightedItem);
             }
 
             if (this.TryComputeDropTarget(args, out AbstractTreeNode target, out DragDropTargetPosition position))
@@ -138,15 +138,15 @@ namespace FileConverter.Views
                 switch (position)
                 {
                     case DragDropTargetPosition.Before:
-                        item.BorderThickness = new Thickness(0, 2, 0, 0);
+                        DropIndicatorAdorner.Show(item, this.PresetTreeView, DropIndicatorAdorner.Mode.Before);
                         break;
 
                     case DragDropTargetPosition.In:
-                        item.BorderThickness = new Thickness(2, 2, 2, 2);
+                        DropIndicatorAdorner.Show(item, this.PresetTreeView, DropIndicatorAdorner.Mode.In);
                         break;
 
                     case DragDropTargetPosition.After:
-                        item.BorderThickness = new Thickness(0, 0, 0, 2);
+                        DropIndicatorAdorner.Show(item, this.PresetTreeView, DropIndicatorAdorner.Mode.After);
                         break;
                 }
             }

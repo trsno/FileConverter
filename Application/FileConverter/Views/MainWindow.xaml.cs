@@ -2,9 +2,9 @@
 
 namespace FileConverter.Views
 {
-    using System.Windows;
+    using Wpf.Ui.Controls;
 
-    public partial class MainWindow : Window
+    public partial class MainWindow : FluentWindow
     {
         public MainWindow()
         {

@@ -1,4 +1,4 @@
-﻿<Window
+﻿<ui:FluentWindow
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -7,8 +7,10 @@
         xmlns:project="clr-namespace:FileConverter.Properties"
         xmlns:controls="clr-namespace:FileConverter.Controls"
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         mc:Ignorable="d" x:Class="FileConverter.Views.MainWindow"
-        Height="500" Width="950" MinHeight="480" MinWidth="640" WindowStartupLocation="CenterScreen" Icon="/FileConverter;component/Resources/ApplicationIcon.ico"
+        Height="520" Width="900" MinHeight="360" MinWidth="560" WindowStartupLocation="CenterScreen" Icon="/FileConverter;component/Resources/ApplicationIcon.ico"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
         DataContext="{Binding Main, Source={StaticResource Locator}}">
     <behaviors:Interaction.Triggers>
         <behaviors:EventTrigger EventName="Closing">
@@ -23,44 +25,56 @@
         <Binding Converter="{StaticResource ApplicationVersionToApplicationName}" Mode="OneWay" Path="(local:Application.ApplicationVersion)"/>
     </Window.Title>
     <Window.TaskbarItemInfo>
-        <TaskbarItemInfo 
+        <TaskbarItemInfo
             ProgressState="{Binding ConversionJobs, Converter={StaticResource ConversionJobsToProgressState}}"
             ProgressValue="{Binding ConversionJobs, Converter={StaticResource ConversionJobsToProgressValue}}" />
     </Window.TaskbarItemInfo>
 
-    <Grid Margin="10">
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="64" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0">
+        <ui:TitleBar Grid.Row="0" ShowMaximize="True"
+                     Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/FileConverter;component/Resources/ApplicationIcon.ico" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <!-- Header -->
+        <Grid Grid.Row="1" Margin="24,8,16,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="64" />
-                <ColumnDefinition Width="64" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-
-            <DockPanel Grid.Column="0">
-                <Label Content="{x:Static project:Resources.ConversionQueueTitle}" VerticalAlignment="Center" FontSize="18" FontWeight="Bold"/>
-                <Label Content="{Binding InformationMessage}" VerticalAlignment="Center" FontSize="13.333" HorizontalAlignment="Right"/>
-            </DockPanel>
-            <Button Grid.Column="1" Margin="3" Command="{Binding ShowDiagnosticsCommand}" ToolTip="{x:Static project:Resources.DiagnosticsButtonTooltip}" Style="{StaticResource TileButton}">
-                <Image HorizontalAlignment="Left" Height="48" Width="48" VerticalAlignment="Top" Source="/Resources/LogIcon.png" />
-            </Button>
-            <Button Grid.Column="2" Margin="3" Command="{Binding ShowSettingsCommand}" ToolTip="{x:Static project:Resources.SettingsButtonTooltip}" Style="{StaticResource TileButton}">
-                <Image HorizontalAlignment="Left" Height="48" Width="48" VerticalAlignment="Top" Source="/Resources/SettingsIcon.ico" />
-            </Button>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{x:Static project:Resources.ConversionQueueTitle}" FontSize="24" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock Text="{Binding InformationMessage}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconToolButton}" Padding="9" Margin="4,0,0,0" Command="{Binding ShowDiagnosticsCommand}"
+                           ToolTip="{x:Static project:Resources.DiagnosticsButtonTooltip}" AutomationProperties.Name="{x:Static project:Resources.DiagnosticsButtonTooltip}">
+                    <ui:SymbolIcon Symbol="DocumentText24" FontSize="20" />
+                </Button>
+                <Button Style="{StaticResource IconToolButton}" Padding="9" Margin="4,0,0,0" Command="{Binding ShowSettingsCommand}"
+                           ToolTip="{x:Static project:Resources.SettingsButtonTooltip}" AutomationProperties.Name="{x:Static project:Resources.SettingsButtonTooltip}">
+                    <ui:SymbolIcon Symbol="Settings24" FontSize="20" />
+                </Button>
+            </StackPanel>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" CanContentScroll="True">
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,0,24,16">
             <ItemsControl ItemsSource="{Binding ConversionJobs}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <controls:ConversionJobControl Margin="5"></controls:ConversionJobControl>
+                        <controls:ConversionJobControl Margin="0,0,0,6" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
     </Grid>
-</Window>
+</ui:FluentWindow>

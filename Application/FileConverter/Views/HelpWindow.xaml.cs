@@ -4,7 +4,7 @@ namespace FileConverter.Views
 {
     using System.Windows;
 
-    public partial class HelpWindow : Window
+    public partial class HelpWindow : Wpf.Ui.Controls.FluentWindow
     {
         public HelpWindow()
         {

@@ -53,9 +53,6 @@ namespace FileConverter
         [DllImport("kernel32.dll")]
         static extern bool AttachConsole(uint dwProcessId);
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
         const uint ATTACH_PARENT_PROCESS = 0x0ffffffff;
 
         public event EventHandler<ApplicationTerminateArgs> OnApplicationTerminate;
@@ -156,9 +153,26 @@ namespace FileConverter
                 dark = false;
             }
 
-            this.ThemeMode = dark ? ThemeMode.Dark : ThemeMode.Light;
+            // Windows 11 look (WPF-UI, same as aestoys/HotkeyP): theme dictionaries + Mica on FluentWindows.
+            Wpf.Ui.Appearance.ApplicationThemeManager.Apply(
+                dark ? Wpf.Ui.Appearance.ApplicationTheme.Dark : Wpf.Ui.Appearance.ApplicationTheme.Light,
+                Wpf.Ui.Controls.WindowBackdropType.Mica,
+                updateAccent: true);
 
-            // Fluent gives radio buttons and check boxes MinWidth=120, which clips the compact preset layouts (e.g. Rotate 270°).
+            if (dark)
+            {
+                // Swap the app palette (conversion state colors, markdown) for its dark variant.
+                var merged = this.Resources.MergedDictionaries;
+                for (int index = merged.Count - 1; index >= 0; index--)
+                {
+                    if ((merged[index].Source?.OriginalString ?? string.Empty).EndsWith("Colors.xaml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        merged[index] = new ResourceDictionary { Source = new Uri("pack://application:,,,/FileConverter;component/Views/Resources/Colors.Dark.xaml") };
+                    }
+                }
+            }
+
+            // The theme gives check boxes and radio buttons MinWidth=120, which breaks the compact preset rows (e.g. Rotate 270°).
             foreach (Type type in new[] { typeof(RadioButton), typeof(CheckBox) })
             {
                 var style = new Style(type, this.TryFindResource(type) as Style);
@@ -166,38 +180,10 @@ namespace FileConverter
                 this.Resources[type] = style;
             }
 
-            if (dark)
-            {
-                // Swap only the app palette (and re-load the styles that consume it); keep the Fluent theme dictionaries.
-                var merged = this.Resources.MergedDictionaries;
-                for (int index = merged.Count - 1; index >= 0; index--)
-                {
-                    string source = merged[index].Source?.OriginalString ?? string.Empty;
-                    if (source.EndsWith("Colors.xaml", StringComparison.OrdinalIgnoreCase) || source.EndsWith("CustomStyles.xaml", StringComparison.OrdinalIgnoreCase))
-                    {
-                        merged.RemoveAt(index);
-                    }
-                }
-
-                merged.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/FileConverter;component/Views/Resources/Colors.Dark.xaml") });
-                merged.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/FileConverter;component/Views/Resources/CustomStyles.xaml") });
-
-                // The implicit Window style does not apply to derived window classes (MainWindow, SettingsWindow...).
-                EventManager.RegisterClassHandler(
-                    typeof(Window),
-                    FrameworkElement.LoadedEvent,
-                    new RoutedEventHandler((sender, args) =>
-                    {
-                        var window = (Window)sender;
-                        window.SetResourceReference(Control.BackgroundProperty, "Window_BackgroundBrush");
-                        window.SetResourceReference(Control.ForegroundProperty, "ReadyForegroundBrush");
-
-                        // Dark title bar (DWMWA_USE_IMMERSIVE_DARK_MODE).
-                        IntPtr handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
-                        int enabled = 1;
-                        DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int));
-                    }));
-            }
+            // Text boxes keep the theme look and get the app's validation error marker.
+            var textBoxStyle = new Style(typeof(TextBox), this.TryFindResource(typeof(TextBox)) as Style);
+            textBoxStyle.Setters.Add(new Setter(System.Windows.Controls.Validation.ErrorTemplateProperty, this.TryFindResource("ValidationErrorTemplate")));
+            this.Resources[typeof(TextBox)] = textBoxStyle;
         }
 
         protected override void OnExit(ExitEventArgs e)
