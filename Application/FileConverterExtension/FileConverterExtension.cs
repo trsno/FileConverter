@@ -83,11 +83,12 @@ namespace FileConverterExtension
             this.RefreshExtensionCacheFromSelectedItems();
 
             PresetReference[] presets = this.PresetReferences;
+            bool severalFiles = this.SelectedItemPaths.Skip(1).Any();
             foreach (string extension in this.extensionCache)
             {
                 foreach (PresetReference presetReference in presets)
                 {
-                    if (presetReference.InputTypes.Contains(extension))
+                    if (presetReference.InputTypes.Contains(extension) && (severalFiles || !presetReference.CombinesFiles))
                     {
                         return true;
                     }
@@ -217,12 +218,19 @@ namespace FileConverterExtension
 
             // Activate compatible menu entries.
             PresetReference[] presets = this.presetReferences;
+            bool severalFiles = this.SelectedItemPaths.Skip(1).Any();
             this.menuEntries.Clear();
             foreach (string extension in this.extensionCache)
             {
                 foreach (PresetReference presetReference in presets)
                 {
                     if (!presetReference.InputTypes.Contains(extension))
+                    {
+                        continue;
+                    }
+
+                    // Presets combining the selection into one file make no sense for a single file.
+                    if (presetReference.CombinesFiles && !severalFiles)
                     {
                         continue;
                     }

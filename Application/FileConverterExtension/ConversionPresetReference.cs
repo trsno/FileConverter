@@ -1,4 +1,4 @@
-// <copyright file="PresetDefinition.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="PresetDefinition.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverterExtension
 {
@@ -42,6 +42,21 @@ namespace FileConverterExtension
             set;
         }
 
+        [XmlElement("Settings")]
+        public PresetSetting[] Settings
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// The preset merges the whole selection into one file (Combine to Pdf): only offered for several files.
+        /// </summary>
+        [XmlIgnore]
+        public bool CombinesFiles => this.Settings != null && System.Array.Exists(
+            this.Settings,
+            setting => setting.Key == "PdfCombineFiles" && string.Equals(setting.Value, "True", System.StringComparison.OrdinalIgnoreCase));
+
         [XmlIgnore]
         public string Name
         {
@@ -54,6 +69,23 @@ namespace FileConverterExtension
         {
             get;
             private set;
+        }
+    }
+
+    public class PresetSetting
+    {
+        [XmlAttribute]
+        public string Key
+        {
+            get;
+            set;
+        }
+
+        [XmlAttribute]
+        public string Value
+        {
+            get;
+            set;
         }
     }
 }
