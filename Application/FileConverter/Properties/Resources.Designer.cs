@@ -1705,5 +1705,59 @@ namespace FileConverter.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to .NET 10 fork.
+        /// </summary>
+        public static string AboutForkDescription {
+            get {
+                return ResourceManager.GetString("AboutForkDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Credits.
+        /// </summary>
+        public static string Credits {
+            get {
+                return ResourceManager.GetString("Credits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Based on File Converter by Adrien Allard.
+        /// </summary>
+        public static string CreditsDescription {
+            get {
+                return ResourceManager.GetString("CreditsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Donate to the original author.
+        /// </summary>
+        public static string DonateOriginalAuthor {
+            get {
+                return ResourceManager.GetString("DonateOriginalAuthor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Collapse menu.
+        /// </summary>
+        public static string CollapseMenu {
+            get {
+                return ResourceManager.GetString("CollapseMenu", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expand menu.
+        /// </summary>
+        public static string ExpandMenu {
+            get {
+                return ResourceManager.GetString("ExpandMenu", resourceCulture);
+            }
+        }
+        
     }
 }

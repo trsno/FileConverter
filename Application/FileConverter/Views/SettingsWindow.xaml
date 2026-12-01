@@ -31,6 +31,33 @@
             <generic:IcoFileSizeSelectorConverter x:Key="IcoFileSizeSelector" />
             <generic:EqualsConverter x:Key="EqualsConverter"/>
 
+            <Style x:Key="PaneButton" TargetType="{x:Type Button}">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Grid Background="Transparent">
+                                <Border x:Name="Bg" Margin="4,1" CornerRadius="4" Background="Transparent" />
+                                <ContentPresenter Margin="16,9,12,9" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource FocusStrokeColorOuterBrush}" />
+                                    <Setter TargetName="Bg" Property="BorderThickness" Value="2" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- Left navigation: a TabControl restyled as Windows 11 Settings navigation items. -->
             <Style x:Key="NavItem" TargetType="{x:Type TabItem}">
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -38,11 +65,11 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type TabItem}">
-                            <Grid Margin="0,2" Background="Transparent">
-                                <Border x:Name="Bg" CornerRadius="6" Background="Transparent" />
-                                <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Margin="0,0,0,0"
+                            <Grid Margin="0,1" Background="Transparent">
+                                <Border x:Name="Bg" Margin="4,0" CornerRadius="4" Background="Transparent" />
+                                <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Margin="4,0,0,0"
                                         Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
-                                <ContentPresenter ContentSource="Header" Margin="14,9,12,9" VerticalAlignment="Center" />
+                                <ContentPresenter ContentSource="Header" Margin="16,9,12,9" VerticalAlignment="Center" />
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
@@ -254,16 +281,23 @@
                 <ControlTemplate TargetType="{x:Type TabControl}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Margin="8,4,8,8">
-                            <!-- Header like Windows Settings: app icon + "Settings" -->
-                            <StackPanel Orientation="Horizontal" Margin="8,4,0,14">
-                                <Image Width="32" Height="32"
-                                       Source="{Binding Source=/FileConverter;component/Resources/SettingsIcon.ico, Converter={StaticResource IcoFileSizeSelector}, ConverterParameter=48}" />
-                                <TextBlock Text="{x:Static project:Resources.Settings}" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="150"
-                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <!-- Collapsible like aestoys / HotkeyP: the menu button shrinks the pane to its icons (tooltips show the names). -->
+                        <StackPanel x:Name="Pane" Width="236" Margin="4,4,4,8" ClipToBounds="True">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button x:Name="PaneToggle" Style="{StaticResource PaneButton}" Click="PaneToggle_Click"
+                                        ToolTip="{x:Static project:Resources.CollapseMenu}" AutomationProperties.Name="{x:Static project:Resources.CollapseMenu}">
+                                    <ui:SymbolIcon Symbol="Navigation24" FontSize="18" />
+                                </Button>
+                                <StackPanel Orientation="Horizontal" Margin="2,0,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}, ConverterParameter=Collapsed;Visible}">
+                                    <Image Width="24" Height="24"
+                                           Source="{Binding Source=/FileConverter;component/Resources/SettingsIcon.ico, Converter={StaticResource IcoFileSizeSelector}, ConverterParameter=48}" />
+                                    <TextBlock Text="{x:Static project:Resources.Settings}" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="160" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </StackPanel>
                             </StackPanel>
                             <TabPanel IsItemsHost="True" />
                         </StackPanel>
@@ -277,7 +311,7 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="DocumentBulletList24" FontSize="18" Margin="0,0,12,0" />
-                        <TextBlock Text="{x:Static project:Resources.ConversionPresets}" />
+                        <TextBlock Text="{x:Static project:Resources.ConversionPresets}" Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}, ConverterParameter=Collapsed;Visible}" />
                     </StackPanel>
                 </TabItem.Header>
 
@@ -406,7 +440,7 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Settings24" FontSize="18" Margin="0,0,12,0" />
-                        <TextBlock Text="{x:Static project:Resources.Application}" />
+                        <TextBlock Text="{x:Static project:Resources.Application}" Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}, ConverterParameter=Collapsed;Visible}" />
                     </StackPanel>
                 </TabItem.Header>
 
@@ -509,7 +543,7 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Info24" FontSize="18" Margin="0,0,12,0" />
-                        <TextBlock Text="{x:Static project:Resources.About}" />
+                        <TextBlock Text="{x:Static project:Resources.About}" Visibility="{Binding IsPaneOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}, ConverterParameter=Collapsed;Visible}" />
                     </StackPanel>
                 </TabItem.Header>
 
@@ -517,22 +551,23 @@
                     <StackPanel Margin="8,0,24,16" MaxWidth="1000">
                         <TextBlock Text="{x:Static project:Resources.About}" Style="{StaticResource PageTitle}" />
 
-                        <!-- App -->
+                        <!-- App: this fork -->
                         <Border Style="{StaticResource SettingsCard}" Padding="16">
                             <DockPanel>
                                 <Image Width="64" Height="64" Margin="0,0,16,0"
                                        Source="{Binding Source=/FileConverter;component/Resources/ApplicationIcon.ico, Converter={StaticResource IcoFileSizeSelector}, ConverterParameter=256}" />
-                                <controls:IconButton DockPanel.Dock="Right" VerticalAlignment="Center" Height="34" Background="#0467B4" Foreground="White" MouseOverBrush="#007AD8" PressedBrush="#0F4199"
-                                                     Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=3BDWQTYTTA3D8&amp;item_name=File+Converter+Donations&amp;currency_code=EUR"
-                                                     IconSource="/FileConverter;component/Resources/PaypalIcon.png" Content="{x:Static project:Resources.DonateButtonTitle}" FontWeight="SemiBold" FontSize="14"
-                                                     ToolTip="{x:Static project:Resources.DonateDescription}" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
                                         <TextBlock.Text>
                                             <Binding Path="(local:Application.ApplicationVersion)" Converter="{StaticResource ApplicationVersionToApplicationName}" Mode="OneWay" />
                                         </TextBlock.Text>
                                     </TextBlock>
-                                    <TextBlock Text="Copyright © 2026, Adrien Allard. All right reserved." Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                                    <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0">
+                                        <Run Text="&#169; 2026" />
+                                        <Hyperlink Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://github.com/trsno">trsno</Hyperlink>
+                                        <Run Text="&#183;" />
+                                        <Run Text="{x:Static project:Resources.AboutForkDescription}" />
+                                    </TextBlock>
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -543,18 +578,37 @@
                             <ui:CardAction.Icon><ui:SymbolIcon Symbol="BookOpen24" /></ui:CardAction.Icon>
                             <TextBlock Text="{x:Static project:Resources.DocumentationButtonDescription}" Style="{StaticResource RowTitle}" />
                         </ui:CardAction>
-                        <ui:CardAction Margin="0,0,0,4" Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://github.com/Tichau/FileConverter/issues?from=about">
+                        <ui:CardAction Margin="0,0,0,4" Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://github.com/trsno/FileConverter/issues">
                             <ui:CardAction.Icon><ui:SymbolIcon Symbol="Bug24" /></ui:CardAction.Icon>
                             <TextBlock Text="{x:Static project:Resources.IssueButtonDescription}" Style="{StaticResource RowTitle}" />
                         </ui:CardAction>
-                        <ui:CardAction Margin="0,0,0,4" Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://github.com/Tichau/FileConverter/?from=about">
+                        <ui:CardAction Margin="0,0,0,4" Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://github.com/trsno/FileConverter">
                             <ui:CardAction.Icon><ui:SymbolIcon Symbol="Code24" /></ui:CardAction.Icon>
                             <TextBlock Text="{x:Static project:Resources.GitHubButtonDescription}" Style="{StaticResource RowTitle}" />
                         </ui:CardAction>
-                        <ui:CardAction Margin="0,0,0,4" Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://file-converter.io?from=about">
-                            <ui:CardAction.Icon><ui:SymbolIcon Symbol="Globe24" /></ui:CardAction.Icon>
-                            <TextBlock Text="{x:Static project:Resources.WebsiteButtonDescription}" Style="{StaticResource RowTitle}" />
-                        </ui:CardAction>
+
+                        <!-- Credits: the original project and its author, collapsed -->
+                        <ui:CardExpander Margin="0,10,0,0" IsExpanded="False" AutomationProperties.Name="{x:Static project:Resources.Credits}">
+                            <ui:CardExpander.Icon><ui:SymbolIcon Symbol="Heart24" /></ui:CardExpander.Icon>
+                            <ui:CardExpander.Header>
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static project:Resources.Credits}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{x:Static project:Resources.CreditsDescription}" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                            </ui:CardExpander.Header>
+                            <StackPanel Margin="4,0,4,4">
+                                <TextBlock Text="Copyright &#169; 2026, Adrien Allard. All rights reserved." Style="{StaticResource Caption}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0">
+                                    <Hyperlink Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://file-converter.io?from=about">file-converter.io</Hyperlink>
+                                    <Run Text="  &#183;  " />
+                                    <Hyperlink Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://github.com/Tichau/FileConverter">github.com/Tichau/FileConverter</Hyperlink>
+                                </TextBlock>
+                                <controls:IconButton HorizontalAlignment="Left" Margin="0,12,0,0" Height="30" Background="#0467B4" Foreground="White" MouseOverBrush="#007AD8" PressedBrush="#0F4199"
+                                                     Command="{Binding OpenUrlCommand, Mode=OneWay}" CommandParameter="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=3BDWQTYTTA3D8&amp;item_name=File+Converter+Donations&amp;currency_code=EUR"
+                                                     IconSource="/FileConverter;component/Resources/PaypalIcon.png" Content="{x:Static project:Resources.DonateOriginalAuthor}" FontWeight="SemiBold" FontSize="13"
+                                                     AutomationProperties.Name="{x:Static project:Resources.DonateOriginalAuthor}" />
+                            </StackPanel>
+                        </ui:CardExpander>
 
                         <!-- Change log -->
                         <Border Height="14" />

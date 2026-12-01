@@ -631,4 +631,22 @@ use maj for uppercase version</value>
   <data name="ConversionQueueProgress" xml:space="preserve">
     <value>{0} of {1} done</value>
   </data>
+  <data name="AboutForkDescription" xml:space="preserve">
+    <value>.NET 10 fork</value>
+  </data>
+  <data name="Credits" xml:space="preserve">
+    <value>Credits</value>
+  </data>
+  <data name="CreditsDescription" xml:space="preserve">
+    <value>Based on File Converter by Adrien Allard</value>
+  </data>
+  <data name="DonateOriginalAuthor" xml:space="preserve">
+    <value>Donate to the original author</value>
+  </data>
+  <data name="CollapseMenu" xml:space="preserve">
+    <value>Collapse menu</value>
+  </data>
+  <data name="ExpandMenu" xml:space="preserve">
+    <value>Expand menu</value>
+  </data>
 </root>

@@ -613,4 +613,22 @@ utilisez MAJ pour une version en majuscules</value>
   <data name="ErrorCombineMergeFailed" xml:space="preserve">
     <value>Impossible de combiner les fichiers PDF. {0}</value>
   </data>
+  <data name="AboutForkDescription" xml:space="preserve">
+    <value>version .NET 10</value>
+  </data>
+  <data name="Credits" xml:space="preserve">
+    <value>Crédits</value>
+  </data>
+  <data name="CreditsDescription" xml:space="preserve">
+    <value>Basé sur File Converter d'Adrien Allard</value>
+  </data>
+  <data name="DonateOriginalAuthor" xml:space="preserve">
+    <value>Faire un don à l'auteur original</value>
+  </data>
+  <data name="CollapseMenu" xml:space="preserve">
+    <value>Réduire le menu</value>
+  </data>
+  <data name="ExpandMenu" xml:space="preserve">
+    <value>Développer le menu</value>
+  </data>
 </root>

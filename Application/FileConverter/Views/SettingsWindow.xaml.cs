@@ -28,9 +28,27 @@ namespace FileConverter.Views
             After,
         }
 
+        public static readonly DependencyProperty IsPaneOpenProperty =
+            DependencyProperty.Register(nameof(IsPaneOpen), typeof(bool), typeof(SettingsWindow), new PropertyMetadata(true));
+
+        private const double PaneOpenWidth = 236;
+        private const double PaneCompactWidth = 56;
+        private const string PaneOpenRegistryValue = "SettingsPaneOpen";
+
+        /// <summary>
+        /// False: the navigation pane shows only icons, like aestoys and HotkeyP.
+        /// </summary>
+        public bool IsPaneOpen
+        {
+            get => (bool)this.GetValue(IsPaneOpenProperty);
+            set => this.SetValue(IsPaneOpenProperty, value);
+        }
+
         public SettingsWindow()
         {
             this.InitializeComponent();
+
+            this.Navigation.Loaded += (sender, args) => this.SetPane(ReadPaneOpen(), animate: false);
 
             SettingsViewModel settingsViewModel = this.DataContext as SettingsViewModel;
             settingsViewModel.OnPresetCreated += this.SettingsWindow_OnPresetCreated;
@@ -40,6 +58,75 @@ namespace FileConverter.Views
 
             this.PresetTreeView.MouseDown += this.TreeView_MouseDown;
             this.PresetTreeView.MouseUp += this.TreeView_MouseUp;
+        }
+
+        private static bool ReadPaneOpen()
+        {
+            try
+            {
+                using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\FileConverter"))
+                {
+                    return !(key?.GetValue(PaneOpenRegistryValue) is string value) || !bool.TryParse(value, out bool open) || open;
+                }
+            }
+            catch (System.Exception)
+            {
+                return true;
+            }
+        }
+
+        private void PaneToggle_Click(object sender, RoutedEventArgs args)
+        {
+            this.SetPane(!this.IsPaneOpen, animate: true);
+            try
+            {
+                using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\FileConverter"))
+                {
+                    key?.SetValue(PaneOpenRegistryValue, this.IsPaneOpen.ToString());
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.Log($"Can't save the navigation pane state: {exception.Message}");
+            }
+        }
+
+        private void SetPane(bool open, bool animate)
+        {
+            this.IsPaneOpen = open;
+            if (!(this.Navigation.Template?.FindName("Pane", this.Navigation) is FrameworkElement pane))
+            {
+                return;
+            }
+
+            string toggleText = open ? Properties.Resources.CollapseMenu : Properties.Resources.ExpandMenu;
+            if (this.Navigation.Template.FindName("PaneToggle", this.Navigation) is Button toggle)
+            {
+                toggle.ToolTip = toggleText;
+                System.Windows.Automation.AutomationProperties.SetName(toggle, toggleText);
+            }
+
+            // Collapsed, the names move to tooltips.
+            foreach (object item in this.Navigation.Items)
+            {
+                if (item is TabItem tab)
+                {
+                    tab.ToolTip = open ? null : System.Windows.Automation.AutomationProperties.GetName(tab);
+                }
+            }
+
+            double width = open ? PaneOpenWidth : PaneCompactWidth;
+            if (!animate || !SystemParameters.ClientAreaAnimation)
+            {
+                pane.BeginAnimation(WidthProperty, null);
+                pane.Width = width;
+                return;
+            }
+
+            pane.BeginAnimation(WidthProperty, new System.Windows.Media.Animation.DoubleAnimation(width, System.TimeSpan.FromMilliseconds(180))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
+            });
         }
 
         private void SettingsWindow_OnPresetCreated()
