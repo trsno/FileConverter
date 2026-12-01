@@ -5,6 +5,12 @@
 - New: Runs on .NET 10 (WPF). The Explorer extension stays .NET Framework 4.8 (SharpShell, loaded in Explorer).
 - New: Dark mode that follows the Windows app theme, with the Fluent theme for controls (upstream #771).
 - New: Portable folder install with publish.ps1 / install.ps1; no MSI.
+- New: Windows 11 Settings-style interface (WPF-UI): Mica windows, left navigation, settings cards, toggle switches, preset toolbar, and job cards in the conversion window.
+- New: Sharp on mixed-DPI monitors (per-monitor DPI awareness).
+- Fixes: Closing the conversion window now stops the conversions instead of continuing invisibly in the background.
+- Fixes: ffmpeg no longer keeps running if File Converter crashes or is killed.
+- Fixes: "Remove from queue" was always disabled.
+- Fixes: Image library updated to Magick.NET 15.1.1 (security advisories GHSA-xwc6-v6g8-pw2h, GHSA-xxw5-m53x-j38c).
 - Fixes: Default presets come from the Settings.default.xml next to the app, never from another installed copy.
 - Change: The upstream auto-upgrade check is disabled in this build.
 
