@@ -7,7 +7,7 @@
 - New: Portable folder install with publish.ps1 / install.ps1; no MSI.
 - New: Settings navigation can be collapsed to icons with the menu button (remembered).
 - Change: About shows this fork; the original author, links and donation moved to a collapsed Credits section.
-- New: Explorer menu icons by kind of output (image, animation, video, audio, PDF, combine), drawn from the Windows icon font; dimmed for presets that don't apply. Turn off with the DisplayPresetIcons registry value.
+- New: Explorer menu icons by kind of output (image, animation, video, audio, PDF, combine), filled Fluent System Icons drawn as vectors; dimmed for presets that don't apply. Turn off with the DisplayPresetIcons registry value.
 - New: Uses the Windows accent color for progress bars, the file being converted and help headings (a red or green accent keeps the amber "converting" color so it is not mistaken for failed or done).
 - New: Windows 11 Settings-style interface (WPF-UI): Mica windows, left navigation, settings cards, toggle switches, preset toolbar, and job cards in the conversion window.
 - New: Sharp on mixed-DPI monitors (per-monitor DPI awareness).
