@@ -525,8 +525,10 @@ namespace FileConverter
 
             Debug.Assert(Debug.FirstErrorCode == 0, "An error happened during the initialization.");
 
-            // Check for upgrade.
-            if (settingsService.Settings.CheckUpgradeAtStartup)
+            // Check for upgrade. Not when bundled with aestoys: that copy is updated with aestoys, and an
+            // upstream installer would put a second File Converter next to it.
+            bool bundled = File.Exists(Path.Combine(AppContext.BaseDirectory, "..", "aestoys.exe"));
+            if (settingsService.Settings.CheckUpgradeAtStartup && !bundled)
             {
                 IUpgradeService upgradeService = Ioc.Default.GetRequiredService<IUpgradeService>();
                 upgradeService.NewVersionAvailable += this.UpgradeService_NewVersionAvailable;
